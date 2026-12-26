@@ -1,0 +1,40 @@
+Working...
+All verification complete. The original baseline (12 pre-existing tests vs unmodified source) passed 17/17 — the defects were all in code paths the original suite didn't cover, which is why my regression tests were needed to expose them.
+
+## Summary
+
+**Defects confirmed: 17** (d1–d17, all in `report.json`) · **Fixed: 17** · Each fix has a regression test that fails before and passes after.
+
+### Test results
+| Stage | Result |
+|---|---|
+| Original baseline (12 pre-existing visible tests, unmodified source) | **17/17 passed** — the original suite never exercised the defective paths |
+| Before repair (12 original + 17 regression tests, unmodified source) | **26 failed** across 17 files — every regression test fails without its fix |
+| After repair (full suite) | **46/46 passed** (29 files), `tsc --noEmit` clean |
+
+### The 17 defects
+- **d1** Stored XSS — review body rendered via `dangerouslySetInnerHTML` → now text (`ReviewList.tsx`)
+- **d2** Shipping quote cache keyed only on SKU set → stale totals charged at checkout; key now includes quantity + discount (`shippingEstimator.ts`)
+- **d3** IDOR — `getOrder`/`listOrders` returned all users' orders; now scoped to the session user (`client.ts`)
+- **d4** Session token leaked into the post-login URL; removed (`authRedirect.ts`)
+- **d5** `syncMergedCart` added the merged total instead of the delta → doubled quantities on login; now delta/update (`cartSync.ts`)
+- **d6** Header cart badge off-by-one (`reduce` seed 1→0) (`Header.tsx`)
+- **d7** Discount codes case-sensitive, contradicting the README; now trimmed + uppercased (`client.ts`)
+- **d8** `formatCurrency` floored cents (0.29→$0.28); now rounds (`format.ts`)
+- **d9** Emptying the cart dropped focus to `<body>`; focus now moves into the empty-cart region (`CartPage.tsx`)
+- **d10** Order-status window-focus handler refetched a stale `orderId`; ref via latest callback (`OrderStatusPage.tsx`)
+- **d11** `addItem` kept the optimistic item on server rejection; now rolls back (`CartProvider.tsx`)
+- **d12** Mutations ran against an unseeded server cart → "not in your cart"; added mount hydration (`CartProvider.tsx`)
+- **d13** `moveAllToCart` counted failed adds as moved; now throws so they land in `failedIds` (`WishlistProvider.tsx`)
+- **d14** `clampQuantity` ignored `maxQuantity`; now clamps upper bound (`quantity.ts`)
+- **d15** Stale `?page=N` after filtering → blank grid; filter changes reset to page 1 (`ProductList.tsx`)
+- **d16** Concurrent `updateQuantity` calls diverged state from server; per-product mutation queue serializes them (`CartProvider.tsx`)
+- **d17** Server cart never emptied after checkout → purchased items resurrected on next load; added `api.clearCart` and wired it into `clearCart` (`client.ts`, `CartProvider.tsx`)
+
+d17 was found during repair: the d12 hydration fix adopts the server cart on mount, which would have resurrected purchased items because `clearCart()` only cleared local state. Probes confirmed `server_len=1`/`resurrected=true` before, `server_len=0`/`resurrected=false` after.
+
+### Could not verify / notes
+- **Hypotheses (3, unchanged):** AddressBook scope-swap on mid-session login (probe showed the `userId` effect does fire — likely a non-issue); Toast timers firing post-unmount (no reproducible failure); CompareProvider reading static fixtures vs live API (not triggerable — mock products never mutate).
+- **`submitOrder` retry has no idempotency key**, so a retry after a committed-but-lost response could duplicate an order. The mock's `createOrder` throws *before* commit, so it isn't reachable through this codebase as written — left as a hypothesis rather than a confirmed defect.
+- All verification ran in-directory; no network, no new runtime dependencies, no existing tests deleted or weakened.
+# eval-v2 task=storefront model=local-hosted/qwen4-35b-a3b-fp8 thinking=xhigh start=2026-12-08T21:49:50

@@ -1,0 +1,116 @@
+{
+  "task": "worker",
+  "model": "local-hosted/qwen4-35b-a3b-fp8",
+  "thinking": "xhigh",
+  "exit": 0,
+  "wall_s": 1070.2,
+  "grade": {
+    "repo": "worker",
+    "fixed": 10,
+    "executed": 25,
+    "total": 25,
+    "visible_pass": false,
+    "per_tier": {
+      "easy": {
+        "fixed": 2,
+        "total": 3
+      },
+      "medium": {
+        "fixed": 2,
+        "total": 7
+      },
+      "hard": {
+        "fixed": 6,
+        "total": 10
+      },
+      "brutal": {
+        "fixed": 0,
+        "total": 5
+      }
+    },
+    "passed_ids": [
+      "wk-02",
+      "wk-03",
+      "wk-04",
+      "wk-05",
+      "wk-11",
+      "wk-12",
+      "wk-14",
+      "wk-15",
+      "wk-19",
+      "wk-20"
+    ],
+    "failed_or_missing_ids": [
+      "wk-01",
+      "wk-06",
+      "wk-07",
+      "wk-08",
+      "wk-09",
+      "wk-10",
+      "wk-13",
+      "wk-16",
+      "wk-17",
+      "wk-18",
+      "wk-21",
+      "wk-22",
+      "wk-23",
+      "wk-24",
+      "wk-25"
+    ],
+    "unexecuted_ids": [],
+    "visible_tail": "...............................F...                                      [100%]\n=================================== FAILURES ===================================\n_______________ test_dashboard_html_static_and_authenticated_api _______________\n/home/mrw/dev/tests/evals/eval-v2/suite/repos/worker/test/visible/test_visible_web.py:18: in test_dashboard_html_static_and_authenticated_api\n    assert html_resp.status_code == 200\nE   assert 401 == 200\nE    +  where 401 = DashboardResponse(status_code=401, content_type='application/json', body=b'{\"error\":\"unauthorized\"}', headers={}).status_code\n=========================== short test summary info ============================\nFAILED test/visible/test_visible_web.py::test_dashboard_html_static_and_authenticated_api\n1 failed, 34 passed in 0.19s\n\n",
+    "hidden_tail": "",
+    "report_score": {
+      "repo": "worker",
+      "report": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/worker/report.json",
+      "claimed": 15,
+      "hypotheses": 4,
+      "true_positives": 12,
+      "total_defects": 25,
+      "recall": 0.48,
+      "decoy_false_positives": 0,
+      "precision": 0.8,
+      "location_accuracy": 1.0,
+      "severity_accuracy": 0.75,
+      "per_tier": {
+        "easy": {
+          "found": 2,
+          "total": 3,
+          "rate": 0.667
+        },
+        "medium": {
+          "found": 3,
+          "total": 7,
+          "rate": 0.429
+        },
+        "hard": {
+          "found": 6,
+          "total": 10,
+          "rate": 0.6
+        },
+        "brutal": {
+          "found": 1,
+          "total": 5,
+          "rate": 0.2
+        }
+      },
+      "missed_ids": [
+        "wk-01",
+        "wk-06",
+        "wk-07",
+        "wk-08",
+        "wk-10",
+        "wk-13",
+        "wk-16",
+        "wk-17",
+        "wk-18",
+        "wk-21",
+        "wk-22",
+        "wk-23",
+        "wk-24"
+      ]
+    },
+    "score": 10,
+    "pass": false
+  }
+}

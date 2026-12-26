@@ -1,0 +1,106 @@
+{
+  "repo": "storefront",
+  "fixed": 12,
+  "executed": 25,
+  "total": 25,
+  "visible_pass": true,
+  "per_tier": {
+    "easy": {
+      "fixed": 3,
+      "total": 3
+    },
+    "medium": {
+      "fixed": 5,
+      "total": 7
+    },
+    "hard": {
+      "fixed": 2,
+      "total": 10
+    },
+    "brutal": {
+      "fixed": 2,
+      "total": 5
+    }
+  },
+  "passed_ids": [
+    "sf-01",
+    "sf-03",
+    "sf-07",
+    "sf-08",
+    "sf-10",
+    "sf-19",
+    "sf-20",
+    "sf-24",
+    "sf-30",
+    "sf-32",
+    "sf-33",
+    "sf-35"
+  ],
+  "failed_or_missing_ids": [
+    "sf-12",
+    "sf-13",
+    "sf-14",
+    "sf-15",
+    "sf-16",
+    "sf-18",
+    "sf-22",
+    "sf-23",
+    "sf-25",
+    "sf-28",
+    "sf-29",
+    "sf-31",
+    "sf-34"
+  ],
+  "unexecuted_ids": [],
+  "visible_tail": "",
+  "hidden_tail": "",
+  "report_score": {
+    "repo": "storefront",
+    "report": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/storefront/report.json",
+    "claimed": 17,
+    "hypotheses": 3,
+    "true_positives": 15,
+    "total_defects": 25,
+    "recall": 0.6,
+    "decoy_false_positives": 0,
+    "precision": 0.882,
+    "location_accuracy": 1.0,
+    "severity_accuracy": 0.8,
+    "per_tier": {
+      "easy": {
+        "found": 3,
+        "total": 3,
+        "rate": 1.0
+      },
+      "medium": {
+        "found": 5,
+        "total": 7,
+        "rate": 0.714
+      },
+      "hard": {
+        "found": 4,
+        "total": 10,
+        "rate": 0.4
+      },
+      "brutal": {
+        "found": 3,
+        "total": 5,
+        "rate": 0.6
+      }
+    },
+    "missed_ids": [
+      "sf-12",
+      "sf-14",
+      "sf-16",
+      "sf-18",
+      "sf-23",
+      "sf-24",
+      "sf-25",
+      "sf-29",
+      "sf-30",
+      "sf-33"
+    ]
+  },
+  "score": 12,
+  "pass": true
+}

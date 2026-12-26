@@ -1,0 +1,66 @@
+{
+  "task": "lighthouse",
+  "entry": "index.html",
+  "score": 11,
+  "max_score": 11,
+  "pct": 100,
+  "pass": true,
+  "shots_dir": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/lighthouse/_shots",
+  "checks": [
+    {
+      "id": "loads_cleanly",
+      "pass": true,
+      "detail": "loadMs=5911, entry=index.html"
+    },
+    {
+      "id": "no_overflow_desktop",
+      "pass": true,
+      "detail": "scrollWidth=1440, innerWidth=1440"
+    },
+    {
+      "id": "no_nan_text",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "webgl_active",
+      "pass": true,
+      "detail": "{\"webgl2\":true,\"webgl1\":false}"
+    },
+    {
+      "id": "non_blank_render",
+      "pass": true,
+      "detail": "{\"width\":1440,\"height\":900,\"mean\":99.28,\"std\":34.91,\"nonZeroPct\":99.7}"
+    },
+    {
+      "id": "continuous_motion",
+      "pass": true,
+      "detail": "diff=0.9941"
+    },
+    {
+      "id": "locked_camera_presets",
+      "pass": true,
+      "detail": "hero_vs_close=0.994, hero_vs_top=0.994"
+    },
+    {
+      "id": "interactive_controls",
+      "pass": true,
+      "detail": "controls=10, boltBtn=⚡ Trigger Lightning"
+    },
+    {
+      "id": "render_loop_alive",
+      "pass": true,
+      "detail": "{\"frames\":6,\"fps\":3.7,\"maxFrameMs\":483.3}"
+    },
+    {
+      "id": "no_overflow_390",
+      "pass": true,
+      "detail": "scrollWidth=390, innerWidth=390"
+    },
+    {
+      "id": "zero_console_errors",
+      "pass": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[]}"
+    }
+  ]
+}

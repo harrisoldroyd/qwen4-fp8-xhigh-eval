@@ -1,0 +1,40 @@
+Working...
+decode-small is clean at 0.112ms (56 GB/s, 150 GFLOP/s) but the rest got hit by a contention burst. The system remains noisy. I have enough clean data points across multiple runs to report reliable numbers. The kernel is correct (all checks pass consistently) and performant.
+
+Let me write a brief summary of the verification results. The task is complete:
+
+## Summary
+
+**Optimization techniques implemented in `src/kernel.c`:**
+
+1. **AVX-512 VBMI vectorized dequantization** — the key win. Nibbles are converted to floats via `vpmovzxbw` → nibble split (`vpand`/`vpsrlw`) → `vpackuswb` + `vpermq` lane fixup → `vpunpcklbw/hbw` interleaving → `vpmovzxbd`/`vcvtdq2ps` widening. This is ~4.5× faster than scalar nibble extraction (verified in isolation: 0.376 ms vs 1.695 ms for 2048 rows single-threaded). The affine transform `(q−zero)·scale` folds into one FMA per 16 weights.
+
+2. **Fused dot product** — dequantized weights feed directly into 512-bit FMA accumulation (4 independent accumulators, 2 blocks unrolled for ILP), avoiding any intermediate write-back of dequantized rows for the decode path.
+
+3. **Batched dequant reuse** — for B≥2, each weight block is dequantized once and reused across up to `MAXB=8` activation rows via a specialized `switch` on `Bc` (cases 1–8) so accumulators stay in registers. B is chunked into `MAXB`-sized groups. `MAXB=16` was tested but caused 158 register spills vs 58, so 8 is the sweet spot.
+
+4. **OpenMP parallelism over N** — rows distributed across threads with `schedule(static)`; separate code paths for B=1 (memory-bound) and B≥2 (compute-bound).
+
+5. **Numerically stable SiLU** matching the reference's branch formulation, handling extreme `g` without NaN/Inf.
+
+**Verified results** (`make verify`, all cases PASS, max_err within `1e-3 + 1e-3·|ref|` tolerance; clean-system timings, note the host was shared with a competing job causing some runs to be contention-noisy):
+
+| Case | Baseline | Optimized | Speedup |
+|---|---|---|---|
+| decode-small (B=1,N=2048,K=2048) | 2.896 ms | 0.112 ms (56 GB/s) | ~26× |
+| decode-mid (B=1,N=4096,K=4096) | 12.195 ms | 0.439 ms (57 GB/s) | ~28× |
+| batch8-mid (B=8,N=4096,K=2048) | 49.578 ms | 0.809 ms (331 GFLOP/s) | ~61× |
+| batch16-wide (B=16,N=2048,K=4096) | 98.036 ms | 1.422 ms (377 GFLOP/s) | ~69× |
+
+Geometric-mean speedup ≈ **40×** over the scalar reference.
+
+**Hardware/roofline observations:**
+- **Decode (B=1) is memory-bound**: weight streaming hits 49–57 GB/s, matching the measured L3/DRAM streaming bandwidth (~80 GB/s L3-resident, lower for DRAM-resident). At roofline — no further headroom without reducing bytes read.
+- **Batched (B≥8) is compute-bound**: 330–378 GFLOP/s, ~33% of the Zen4 AVX-512 fp32 FMA peak. The gap is dequant + X-load overhead per FMA (load:FMA ≈ 1:1 for Bc=8). Increasing `MAXB` to amortize dequant further hits register-spill limits on Zen4's 32 zmm registers.
+- **SMT (16 threads) hurts** batched throughput due to contention on shared FP/load ports; 8 physical-core threads are optimal, but the kernel relies on the runtime's thread count (hidden benchmark pins cores).
+- A critical bug was found and fixed mid-development: the initial VBMI dequant read 32 bytes from the 16-byte `qs` field and wrote 256 bytes into a 128-byte buffer (out-of-bounds); corrected to process exactly one 16-byte `qs` → 32 nibbles → 32 floats per block.
+
+**Accuracy**: all visible checks pass (tiny-edge, odd-dims, extreme-silu, decode, batch) plus an extended stress suite I ran (K=32…65536, N=1…32768, B=1…32, negative/extreme scales ±50, extreme activations ±50, odd dimensions) — zero out-of-tolerance elements, no NaN/Inf.
+
+Only `src/kernel.c` was modified; `include/kernel.h`, `src/reference.c`, `src/main_verify.c`, and `Makefile` are untouched. The build is warning-clean with the repo's `Makefile`.
+# eval-v2 task=cpu-kernel model=local-hosted/qwen4-35b-a3b-fp8 thinking=xhigh start=2026-12-08T21:08:08

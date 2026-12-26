@@ -1,0 +1,22 @@
+  149 | static float dot_row_scalar(const float *restrict x,
+      |              ^~~~~~~~~~~~~~
+In file included from /usr/lib/gcc/x86_64-linux-gnu/15/include/immintrin.h:55,
+                 from src/kernel.c:7:
+In function ‘_mm512_store_ps’,
+PASS tiny-edge          B= 1 N=   17 K=  64 | max_err=9.54e-07
+PASS odd-dims           B= 3 N=  131 K= 160 | max_err=2.38e-06
+PASS extreme-silu       B= 2 N=   64 K= 256 | max_err=2.93e-03
+PASS decode-small       B= 1 N= 2048 K=2048 | max_err=6.10e-05 |   6.464 ms |    1.0 GB/s
+PASS decode-mid         B= 1 N= 4096 K=4096 | max_err=1.87e-04 |   7.064 ms |    3.6 GB/s
+PASS batch8-mid         B= 8 N= 4096 K=2048 | max_err=1.22e-04 |   6.923 ms |    1.8 GB/s
+PASS batch16-wide       B=16 N= 2048 K=4096 | max_err=1.83e-04 |   8.249 ms |    1.5 GB/s
+PASS decode-bigN        B= 1 N=11008 K=4096 | max_err=1.83e-04 |  12.214 ms |    5.5 GB/s
+PASS dram-B1            B= 1 N=12288 K=8192 | max_err=4.96e-04 |  18.528 ms |    8.1 GB/s
+PASS prefill-B32        B=32 N= 4096 K=4096 | max_err=2.75e-04 |  18.329 ms |    1.4 GB/s
+PASS dram-B4            B= 4 N=16384 K=8192 | max_err=6.10e-04 |  19.123 ms |   10.5 GB/s
+PASS oddN-oddB          B= 5 N=  999 K=1024 | max_err=4.58e-05 |   5.754 ms |    0.3 GB/s
+PASS bigK               B= 2 N= 2048 K=16384 | max_err=8.54e-04 |   8.184 ms |    6.1 GB/s
+PASS K32                B= 1 N=   64 K=  32 | max_err=2.38e-07
+PASS K96                B= 3 N=  128 K=  96 | max_err=1.91e-06
+PASS B32-decode         B=32 N=  512 K=4096 | max_err=1.91e-04 |   6.996 ms |    0.4 GB/s
+ALL CHECKS PASSED

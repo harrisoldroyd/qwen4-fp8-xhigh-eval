@@ -1,0 +1,28 @@
+Working...
+Done. `index.html` (56.9 KB, single file, zero external references) is the complete deliverable.
+
+## What was built
+
+**City canvas** — 1300×1000 world: 3×3 intersection grid, two-lane-per-direction roads with lane markings/crosswalks/stop lines/turn pockets, Calder River with North & South bridges, 5 labeled districts, parks with trees, hospital with door bay. 120+ simultaneous vehicles (sedans/vans/buses/ambulances) with IDM car-following, signal-aware braking, queue spillback across segment boundaries, and a congestion heatmap overlay. Signal heads at all 9 intersections with live phase dots + countdown rings.
+
+**Engine** — seeded PRNG (`20261207`), fixed 60 Hz timestep, 1×/2×/5×/Pause/Reset. Three one-click crises (rush wave +80% spawn, North Bridge closure with barrier + diversion, 3-ambulance dispatch with flashing lights + live ETA) and a 3-minute benchmark that fires all three deterministically at t=15/55/95 s. Three control modes: Fixed-Timer (30 s cycles), Adaptive AI (demand-actuated greens + ambulance preemption), Manual (per-intersection force/split).
+
+**Telemetry** — tabular-numeral scoreboard (throughput, avg wait, gridlock %, ambulance response, live vehicle count, City Flow Score 0–1000 with bar), 3 synchronized canvas charts with axes/legends/hover tooltips, live event ticker, click-to-inspect panel with queue tables and split slider. Keyboard: Space/1/2/3/A/H/R/Esc. localStorage persistence; `prefers-reduced-motion` disables shimmer/flash.
+
+## Verified (headless Chromium via CDP, real-time runs)
+
+- **Zero console errors/warnings** across every run (baseline, all crises, UI interactions, reload).
+- **Determinism**: two identical 60 s runs from seed produce identical state (`arrivals|vehicles|signal-phases` string match).
+- **Flow**: 141 vehicles steady-state at 120 s (peak 181 during crisis), 36 arrivals/120 s, no overlaps, no negative positions, no NaN/Inf.
+- **Bugs found & fixed during verification**: end-of-segment phantom obstacle that deadlocked all traffic at green; stale-lead teleport on segment transfer (negative `s`); ambulance dispatched onto the wrong-direction segment (never arrived); fixed-mode countdown ring showing cycle position instead of phase time.
+- **Ambulances**: all 3 crisis units reach the hospital (~30 s response), preemption logs fire, ETA banner live.
+- **Adaptive vs Fixed on same seed**: Adaptive wins City Flow Score 826 vs 575, gridlock 9.2% vs 14.6%, response 28.3 s vs 30.9 s.
+- **UI**: chart tooltips, inspector open/force/split, manual-mode target set/clear, speed buttons, reset, bridge toggle, benchmark arm/cancel, Space pause/resume, persistence across reload — all functional; 768 px layout has zero horizontal overflow; **60.2 FPS** measured.
+
+## Not verified
+
+- **True 60 fps on real GPU hardware** — measured in headless software rendering (60.2 fps), which is a lower bound, not a proof for every display.
+- **Real mouse hover/keyboard from a human** — events were synthesized via CDP; visual rendering confirmed by screenshot at 1440×900 and 768×900.
+- **Firefox/Safari** — only Chromium tested.
+- **Full 3-minute benchmark to completion in real time** — the 100 s mark was verified with all 3 crises fired and feed populated; the tail (post-95 s recovery + completion log) was verified by direct stepping, not a live 180 s wall-clock run.
+# eval-v2 task=traffic model=local-hosted/qwen4-35b-a3b-fp8 thinking=xhigh start=2026-12-08T20:12:40

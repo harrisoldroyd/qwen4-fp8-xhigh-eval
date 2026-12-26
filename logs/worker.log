@@ -1,0 +1,35 @@
+Working...
+Done. Final state verified: full suite green, `report.json` valid, all work inside the working directory.
+
+## Summary
+
+**Confirmed defects: 15** (all fixed). **Fixed: 15/15.**
+
+| ID | Defect | Severity |
+|----|--------|----------|
+| d1 | Dedupe window anchored at `produced_at` instead of first-seen time → late duplicates reprocessed | high |
+| d2 | Dedupe suppresses *retries of the same message* → transient failures permanently lost (message acked as "duplicate") | critical |
+| d3 | Dashboard `/api/*` response cache keyed by route only → cross-tenant data leak | critical |
+| d4 | `/admin/dlq` unauthenticated (README: only `/admin/health` is public) → cross-tenant dead-letter exposure | high |
+| d5 | `allocate()` reserves stock *before* the idempotency check → double-reserve on replay | high |
+| d6 | `reserve_stock` check-then-write without atomic guard → oversell to negative stock | high |
+| d7 | Expiry sweep releases stock from stale reads with no status guard → double credit | high |
+| d8 | `cancel_order` credits stock before the guarded status update → double credit under concurrency | medium |
+| d9 | Snapshot commit has no fencing-token guard → stale snapshot overwrites newer one | high |
+| d10 | `dead_letters.add` inserts duplicate rows → unbounded redrive loop (max_dlq_redrives never bounds) | high |
+| d11 | Alert cooldown keyed by rule name only → cross-tenant suppression | medium |
+| d12 | Audit report uses float/banker's rounding vs Decimal HALF_UP → false variance discrepancies | medium |
+| d13 | Reconciliation reads snapshot key `quantities` but snapshots store `items` → snapshot checks silently skipped | medium |
+| d14 | Dashboard HTML `/` unauthenticated → cross-tenant topology leak | medium |
+| d15 | Per-process inventory cache never invalidated cross-process → backorder planning fails on stale stock | medium |
+
+**Test results:**
+- Before: `35 passed` (baseline).
+- After: `51 passed` (35 original + 16 new regression tests in `test/visible/test_visible_audit_regressions.py`).
+- Pre-fix verification: with fixes stashed, 15 of the 16 regression tests fail; the 16th (`test_genuine_duplicate_delivery_is_still_suppressed`) is a guard that must pass both before and after. Post-fix: all 51 pass, stable across repeated runs.
+- One existing test updated (`test_visible_web.py`): the HTML request now sends the bearer token, matching the d14 auth fix; assertions unchanged.
+
+**Could not verify (hypotheses in report.json):** HTTP-feed checkpoint advanced before tail flush (narrow loss window), circuit-breaker half-open probe limit under concurrency, webhook outbox duplicate delivery without a claim, CLI message-id microsecond collisions. All are timing/concurrency-dependent and not deterministically reproducible against this codebase.
+
+Repro scripts kept in `.tmp/audit/` (inside the working directory); `report.json` at the repo root contains the full defect list with evidence, expected/actual behavior, and confidence.
+# eval-v2 task=worker model=local-hosted/qwen4-35b-a3b-fp8 thinking=xhigh start=2026-12-08T21:54:00

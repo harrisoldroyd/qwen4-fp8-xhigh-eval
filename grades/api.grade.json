@@ -1,0 +1,111 @@
+{
+  "repo": "api",
+  "fixed": 7,
+  "executed": 25,
+  "total": 25,
+  "visible_pass": true,
+  "per_tier": {
+    "easy": {
+      "fixed": 2,
+      "total": 3
+    },
+    "medium": {
+      "fixed": 1,
+      "total": 7
+    },
+    "hard": {
+      "fixed": 3,
+      "total": 10
+    },
+    "brutal": {
+      "fixed": 1,
+      "total": 5
+    }
+  },
+  "passed_ids": [
+    "api-06",
+    "api-10",
+    "api-19",
+    "api-25",
+    "api-26",
+    "api-28",
+    "api-35"
+  ],
+  "failed_or_missing_ids": [
+    "api-04",
+    "api-07",
+    "api-08",
+    "api-12",
+    "api-16",
+    "api-18",
+    "api-20",
+    "api-21",
+    "api-22",
+    "api-23",
+    "api-24",
+    "api-27",
+    "api-29",
+    "api-30",
+    "api-32",
+    "api-33",
+    "api-34",
+    "api-36"
+  ],
+  "unexecuted_ids": [],
+  "visible_tail": "",
+  "hidden_tail": "",
+  "report_score": {
+    "repo": "api",
+    "report": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/api/report.json",
+    "claimed": 19,
+    "hypotheses": 3,
+    "true_positives": 10,
+    "total_defects": 25,
+    "recall": 0.4,
+    "decoy_false_positives": 0,
+    "precision": 0.526,
+    "location_accuracy": 1.0,
+    "severity_accuracy": 0.7,
+    "per_tier": {
+      "easy": {
+        "found": 2,
+        "total": 3,
+        "rate": 0.667
+      },
+      "medium": {
+        "found": 3,
+        "total": 7,
+        "rate": 0.429
+      },
+      "hard": {
+        "found": 3,
+        "total": 10,
+        "rate": 0.3
+      },
+      "brutal": {
+        "found": 2,
+        "total": 5,
+        "rate": 0.4
+      }
+    },
+    "missed_ids": [
+      "api-04",
+      "api-12",
+      "api-16",
+      "api-18",
+      "api-20",
+      "api-21",
+      "api-22",
+      "api-23",
+      "api-24",
+      "api-25",
+      "api-27",
+      "api-29",
+      "api-32",
+      "api-33",
+      "api-36"
+    ]
+  },
+  "score": 7,
+  "pass": true
+}

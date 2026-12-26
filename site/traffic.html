@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="CityFlow — deterministic visual city traffic & emergency dispatch simulator. IDM car-following, actuated signals, crisis scenarios, live telemetry.">
+<title>CityFlow — Traffic &amp; Emergency Dispatch Simulator</title>
+<style>
+:root{
+  --bg:#0a0f1a; --panel:#111a2c; --panel2:#0d1524; --line:#22304e; --line2:#2c3d63;
+  --ink:#dce5f2; --ink2:#93a3bd; --ink3:#5f7192;
+  --acc:#37c8f0; --ok:#39d98a; --warn:#ffb020; --bad:#ff5d5d; --amb:#5d8bff;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink);
+  font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  overflow-x:hidden;
+}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+
+header{
+  display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;
+  padding:10px 14px;background:linear-gradient(180deg,#101a2e,#0d1524);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:baseline;gap:12px;margin-right:6px}
+.brand h1{font-size:16px;margin:0;letter-spacing:.4px}
+.brand h1 b{color:var(--acc)}
+#clock{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13px;min-width:96px}
+#benchState{font-size:12px;color:var(--warn);min-width:0}
+.ctl-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ctl-group .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--ink3);margin-right:2px}
+.btn{
+  background:#16223a;border:1px solid var(--line2);color:var(--ink);
+  padding:5px 10px;border-radius:7px;cursor:pointer;font-size:13px;
+  transition:background .12s,border-color .12s;
+}
+.btn:hover{background:#1c2b49}
+.btn[aria-pressed="true"],.btn.on{background:#0e3a4a;border-color:var(--acc);color:#bff0ff}
+.btn.crisis{border-color:#5a3a2a}
+.btn.crisis:hover{background:#3a2417}
+.btn.primary{background:#123c2c;border-color:#2a7a55}
+.btn.primary:hover{background:#17503a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.chk{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink2);cursor:pointer}
+.chk input{accent-color:var(--acc)}
+
+main{
+  display:grid;grid-template-columns:minmax(0,1fr) 376px;gap:12px;
+  padding:12px;height:calc(100vh - 58px);min-height:560px;
+}
+#mapwrap{
+  position:relative;background:#0b1322;border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden;min-height:60vh;
+}
+#city{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#mapHint{
+  position:absolute;left:10px;bottom:10px;display:flex;gap:12px;flex-wrap:wrap;
+  background:rgba(10,16,28,.78);border:1px solid var(--line);border-radius:8px;
+  padding:6px 10px;font-size:11px;color:var(--ink2);pointer-events:none;max-width:calc(100% - 20px);
+}
+#mapHint i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+#ambBanner{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  background:rgba(30,12,20,.85);border:1px solid #7a2c3c;color:#ffd9de;
+  padding:5px 14px;border-radius:999px;font-size:12.5px;font-variant-numeric:tabular-nums;
+  display:none;pointer-events:none;white-space:nowrap;
+}
+#ambBanner.show{display:block}
+
+aside{overflow-y:auto;display:flex;flex-direction:column;gap:12px;min-width:0;padding-right:2px}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}
+section.card h2{
+  margin:0 0 8px;font-size:11px;font-weight:600;text-transform:uppercase;
+  letter-spacing:1.1px;color:var(--ink3);
+}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.stat .k{font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .v{font-size:19px;font-variant-numeric:tabular-nums;font-weight:650;line-height:1.25;white-space:nowrap}
+.stat .u{font-size:10.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.stat.wide{grid-column:span 3}
+#scoreBar{height:6px;border-radius:4px;background:#1a2540;margin-top:5px;overflow:hidden}
+#scoreFill{height:100%;width:0%;background:linear-gradient(90deg,#ff5d5d,#ffb020,#39d98a);border-radius:4px;transition:width .3s}
+
+.chart{position:relative;margin-bottom:10px}
+.chart:last-child{margin-bottom:0}
+.chart h3{margin:0 0 4px;font-size:12px;font-weight:600;color:var(--ink2)}
+.chart canvas{width:100%;height:112px;display:block;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+.tip{
+  position:absolute;display:none;pointer-events:none;z-index:5;white-space:nowrap;
+  background:rgba(13,21,36,.95);border:1px solid var(--line2);border-radius:6px;
+  padding:5px 8px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--ink);
+}
+
+#feed{list-style:none;margin:0;padding:0;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+#feed li{
+  font-size:12px;color:var(--ink2);background:var(--panel2);border:1px solid var(--line);
+  border-left:3px solid var(--line2);border-radius:6px;padding:4px 8px;
+  font-variant-numeric:tabular-nums;
+}
+#feed li .t{color:var(--ink3);margin-right:6px}
+#feed li.crisis{border-left-color:var(--bad);color:#ffc9c9}
+#feed li.amb{border-left-color:var(--amb);color:#c9d8ff}
+#feed li.sig{border-left-color:var(--ok)}
+#feed li.info{border-left-color:var(--acc)}
+
+#inspect .muted{color:var(--ink3);font-size:12.5px}
+#insBody{display:none}
+#insBody.show{display:block}
+.qtable{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;margin:6px 0}
+.qtable td,.qtable th{padding:3px 6px;border-bottom:1px solid var(--line);text-align:left;color:var(--ink2)}
+.qtable th{color:var(--ink3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.qtable td.n{color:var(--ink);font-weight:600}
+#insPhase{font-size:13px;margin:2px 0 4px}
+.phasePill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600}
+.pill-g{background:#0e3a26;color:#7cf0b4;border:1px solid #2a7a55}
+.pill-a{background:#3a2c0e;color:#ffd98a;border:1px solid #7a5a2a}
+.sliderRow{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12.5px;color:var(--ink2)}
+.sliderRow input{flex:1;accent-color:var(--acc);min-width:60px}
+.sliderRow output{font-variant-numeric:tabular-nums;color:var(--ink);min-width:52px;text-align:right}
+#insBtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#insNote{font-size:11.5px;color:var(--ink3);margin-top:6px}
+
+footer{padding:6px 14px 14px;color:var(--ink3);font-size:11.5px}
+footer kbd{background:#16223a;border:1px solid var(--line2);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px}
+
+@media (max-width:1020px){
+  main{grid-template-columns:minmax(0,1fr);height:auto}
+  #mapwrap{height:62vh;min-height:420px}
+  aside{overflow:visible}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>City<b>Flow</b> Control</h1>
+    <span id="clock" aria-label="Simulation clock">T+00:00.0</span>
+    <span id="benchState" role="status"></span>
+  </div>
+  <div class="ctl-group" role="group" aria-label="Playback">
+    <span class="lbl">Speed</span>
+    <button class="btn spd" data-sp="1" aria-pressed="true">1×</button>
+    <button class="btn spd" data-sp="2" aria-pressed="false">2×</button>
+    <button class="btn spd" data-sp="5" aria-pressed="false">5×</button>
+    <button class="btn" id="btnPause" aria-pressed="false" title="Space">⏸ Pause</button>
+    <button class="btn" id="btnReset" title="Reset simulation to seed 20261207">↺ Reset to Seed</button>
+  </div>
+  <div class="ctl-group" role="group" aria-label="Control mode">
+    <span class="lbl">Mode</span>
+    <button class="btn mode" data-mode="fixed" aria-pressed="true">Fixed-Timer Baseline</button>
+    <button class="btn mode" data-mode="adaptive" aria-pressed="false" title="A">Adaptive Auto-Dispatch AI</button>
+    <button class="btn mode" data-mode="manual" aria-pressed="false">Manual Override</button>
+  </div>
+  <div class="ctl-group" role="group" aria-label="Crisis scenarios">
+    <span class="lbl">Crisis</span>
+    <button class="btn crisis" id="btnC1" title="Shortcut: 1">① Rush-Hour Wave</button>
+    <button class="btn crisis" id="btnC2" title="Shortcut: 2">② North Bridge Closure</button>
+    <button class="btn crisis" id="btnC3" title="Shortcut: 3">③ Multi-Ambulance</button>
+    <button class="btn primary" id="btnBench">▶ 3-Min Stress Benchmark</button>
+  </div>
+  <div class="ctl-group">
+    <label class="chk"><input type="checkbox" id="heatChk"> Congestion heatmap <kbd>H</kbd></label>
+    <button class="btn" id="bridgeBtn" aria-pressed="false">North Bridge: Open</button>
+  </div>
+</header>
+
+<main>
+  <div id="mapwrap">
+    <canvas id="city" role="img" aria-label="Live top-down city traffic map: nine intersections, two bridges over a river, moving vehicles and signal status. Click an intersection to inspect it."></canvas>
+    <div id="ambBanner" role="status"></div>
+    <div id="mapHint" aria-hidden="true">
+      <span><i style="background:#39d98a"></i>Green wave</span>
+      <span><i style="background:#ffb020"></i>Amber</span>
+      <span><i style="background:#ff5d5d"></i>Red / queue</span>
+      <span><i style="background:#5d8bff"></i>Ambulance</span>
+      <span>Click an intersection to inspect &amp; retune</span>
+    </div>
+  </div>
+
+  <aside>
+    <section class="card" aria-label="Live scoreboard">
+      <h2>Live Telemetry</h2>
+      <div id="stats">
+        <div class="stat"><div class="k">Throughput</div><div class="v" id="sThr">0</div><div class="u" id="sThrU">veh arrived · 0/min</div></div>
+        <div class="stat"><div class="k">Avg Wait</div><div class="v" id="sWait">0.0</div><div class="u">seconds / vehicle</div></div>
+        <div class="stat"><div class="k">Gridlock</div><div class="v" id="sGrid">0.0</div><div class="u">% vehicles &lt; 1 m/s</div></div>
+        <div class="stat"><div class="k">Amb Response</div><div class="v" id="sAmb">—</div><div class="u" id="sAmbU">avg seconds to hospital</div></div>
+        <div class="stat"><div class="k">Vehicles Live</div><div class="v" id="sVeh">0</div><div class="u" id="sSpdU">avg 0 km/h</div></div>
+        <div class="stat"><div class="k">Mode</div><div class="v" id="sMode" style="font-size:14px">Fixed</div><div class="u" id="sModeU">30 s static cycle</div></div>
+        <div class="stat wide"><div class="k">City Flow Score</div><div class="v" id="sScore">0</div><div id="scoreBar"><div id="scoreFill"></div></div></div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Live charts">
+      <h2>Trends</h2>
+      <div class="chart" id="chWrap1">
+        <h3>Intersection Queue Depth vs Throughput</h3>
+        <canvas id="ch1"></canvas><div class="tip" id="tip1"></div>
+      </div>
+      <div class="chart" id="chWrap2">
+        <h3>Avg Vehicle Speed &amp; Congestion</h3>
+        <canvas id="ch2"></canvas><div class="tip" id="tip2"></div>
+      </div>
+      <div class="chart" id="chWrap3">
+        <h3>District Congestion Breakdown (%)</h3>
+        <canvas id="ch3"></canvas><div class="tip" id="tip3"></div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Dispatch feed">
+      <h2>Dispatch Feed / Events</h2>
+      <ul id="feed" aria-live="polite"></ul>
+    </section>
+
+    <section class="card" id="inspect" aria-label="Intersection inspector">
+      <h2>Intersection Inspector</h2>
+      <div id="insEmpty" class="muted">Click any intersection on the map to inspect live queues, cycle timing and retune its green-wave split.</div>
+      <div id="insBody">
+        <div id="insPhase"></div>
+        <table class="qtable" aria-label="Approach queue lengths">
+          <thead><tr><th>Approach</th><th>Queue</th><th>Stopped</th><th>Signal</th></tr></thead>
+          <tbody>
+            <tr><td>Eastbound (EW)</td><td class="n" id="qEW">0</td><td class="n" id="sqEW">0</td><td id="sigEW">—</td></tr>
+            <tr><td>Northbound (NS)</td><td class="n" id="qNS">0</td><td class="n" id="sqNS">0</td><td id="sigNS">—</td></tr>
+          </tbody>
+        </table>
+        <div class="sliderRow">
+          <label for="splitSlider">EW green split</label>
+          <input type="range" id="splitSlider" min="4" max="24" step="0.5" value="12">
+          <output id="splitOut">12.0 s</output>
+        </div>
+        <div id="insBtns">
+          <button class="btn" id="btnForceEW">Force EW green</button>
+          <button class="btn" id="btnForceNS">Force NS green</button>
+          <button class="btn" id="btnForceClr">Clear override</button>
+        </div>
+        <div id="insNote"></div>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<footer>
+  Shortcuts: <kbd>Space</kbd> pause · <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> crisis scenarios · <kbd>A</kbd> toggle Adaptive AI · <kbd>H</kbd> heatmap · <kbd>R</kbd> reset to seed · <kbd>Esc</kbd> close inspector.
+  Deterministic seed <b>20261207</b>. Settings persist across reload.
+</footer>
+
+<script>
+"use strict";
+/* ================= CityFlow — deterministic traffic & dispatch sim ================= */
+const $=s=>document.querySelector(s);
+const clamp=(x,a,b)=>x<a?a:(x>b?b:x);
+const lerp=(a,b,t)=>a+(b-a)*t;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---------- world geometry ---------- */
+const W=1300,H=1000,DT=1/60,SEED=20261207;
+const XS=[150,650,1150],YS=[200,550,900];
+const RIVER={x0:790,x1:862};
+const HALF=34,BOX=40,STOPD=42;           // road half-width, intersection box half, stop-line dist
+const LANE_OFS=[8.5,25.5];               // lane centre offsets from road centreline
+const PH={EWG:0,EWA:1,NSG:2,NSA:3};      // phases
+const PHNAME=["EW green","EW amber","NS green","NS amber"];
+const DISTRICTS=["Residential North","Downtown","Hospital District","Industrial Park","Tech Quarter"];
+const DIST_COLOR=["#6fdc9f","#7fa8ff","#ff8f8f","#ffc36f","#c39bff"];
+const INTER_DIST=[0,0,2,4,1,3,3,3,3];    // district index per intersection id
+
+let segs=[],segByKey={},spawnStubs=[];
+function nodeAt(ax,c,q){
+  if(ax==='h'){const ci=XS.indexOf(q);return ci<0?null:YS.indexOf(c)*3+ci;}
+  const ri=YS.indexOf(q);return ri<0?null:ri*3+XS.indexOf(c);
+}
+function mkSeg(ax,c,dir,a,b,o){
+  o=o||{};
+  const sg={id:segs.length,ax,c,dir,a,b,len:Math.abs(b-a),
+    n0:nodeAt(ax,c,a),
+    n1:o.term?null:nodeAt(ax,c,b),
+    term:o.term||null,bridge:o.bridge||null,bS:o.bS??null,
+    L0:[],L1:[],cong:0,next:null,d:0,mid:null};
+  sg.mid={x:ax==='h'?(a+b)/2:c,y:ax==='h'?c:(a+b)/2};
+  segs.push(sg);return sg;
+}
+function buildSegs(){
+  segs=[];segByKey={};spawnStubs=[];
+  for(let r=0;r<3;r++){
+    const y=YS[r],mid=(r===1),br=r===0?'N':(r===2?'S':null);
+    const ebSpans=mid?[[0,150],[150,650],[650,790,{term:'viewW'}]]:[[0,150],[150,650],[650,1150],[1150,1300]];
+    const wbSpans=mid?[[1300,1150],[1150,862,{term:'viewE'}]]:[[1300,1150],[1150,650],[650,150],[150,0]];
+    for(const sp of ebSpans){const o=sp[2]||{};const sg=mkSeg('h',y,1,sp[0],sp[1],o);
+      if(br&&sp[0]===650&&sp[1]===1150&&!mid){sg.bridge=br;sg.bS=136;}}
+    for(const sp of wbSpans){const o=sp[2]||{};const sg=mkSeg('h',y,-1,sp[0],sp[1],o);
+      if(br&&sp[0]===1150&&sp[1]===650&&!mid){sg.bridge=br;sg.bS=134;}}
+  }
+  for(let c=0;c<3;c++){
+    const x=XS[c];
+    for(const sp of [[0,200],[200,550],[550,900],[900,1000]])mkSeg('v',x,1,sp[0],sp[1]);
+    for(const sp of [[1000,900],[900,550],[550,200],[200,0]])mkSeg('v',x,-1,sp[0],sp[1]);
+  }
+  for(const sg of segs){
+    segByKey[sg.ax+sg.c+sg.dir+'_'+sg.a]=sg;
+    if(sg.n0==null&&!sg.term)spawnStubs.push(sg);
+    if(sg.n1!=null){
+      const nx=segs.find(s=>s.ax===sg.ax&&s.c===sg.c&&s.dir===sg.dir&&s.n0===sg.n1);
+      sg.next=nx||null;
+    }
+    sg.d=sg.n1!=null?INTER_DIST[sg.n1]:(sg.n0!=null?INTER_DIST[sg.n0]:0);
+  }
+}
+buildSegs();
+const HOSP={x:1188,y:36,w:86,h:78,doorX:1158.5,doorY:76};      // hospital building + door bay
+const AMB_TARGET=(()=>{const sg=segs.find(s=>s.ax==='v'&&s.c===1150&&s.dir===-1&&s.a===200&&s.b===0);return sg;})();
+
+function lanePos(sg,lane,s){
+  const t=sg.b>sg.a?sg.a+s:sg.a-s;
+  if(sg.ax==='h')return{x:t,y:sg.c+(sg.dir>0?LANE_OFS[lane]:-LANE_OFS[lane])};
+  return{x:sg.c+(sg.dir>0?-LANE_OFS[lane]:LANE_OFS[lane]),y:t};
+}
+function segAngle(sg){return sg.ax==='h'?(sg.dir>0?0:Math.PI):(sg.dir>0?Math.PI/2:-Math.PI/2);}
+
+/* ---------- static city decoration (seeded, drawn to offscreen) ---------- */
+const decoRng=mulberry32(SEED+1);
+const deco={buildings:[],parks:[],trees:[],cells:[]};
+(function buildDeco(){
+  const xB=[[0,116],[184,616],[684,760],[902,1116],[1184,1300]];
+  const yB=[[0,166],[234,516],[584,866],[934,1000]];
+  const typeFor=(xi,yi)=>{
+    if(xi===1&&yi===1)return'down';
+    if(xi===0)return yi===0?'res':'tech';
+    if(yi===3)return'ind';
+    if(xi===4&&yi===0)return'hosp';
+    if(xi===2&&yi===1)return'parkE';
+    if(xi===1&&yi===2)return'parkC';
+    if(yi===0)return'res';
+    return'mix';
+  };
+  for(let xi=0;xi<5;xi++)for(let yi=0;yi<4;yi++){
+    const x0=xB[xi][0],x1=xB[xi][1],y0=yB[yi][0],y1=yB[yi][1];
+    const type=typeFor(xi,yi);
+    deco.cells.push({x0,y0,x1,y1,type});
+    if(type==='parkC'||type==='parkE'||type==='hosp')continue;
+    const lotsX=Math.max(1,Math.floor((x1-x0)/44)),lotsY=Math.max(1,Math.floor((y1-y0)/44));
+    for(let lx=0;lx<lotsX;lx++)for(let ly=0;ly<lotsY;ly++){
+      if(decoRng()<0.28)continue;
+      const lw=(x1-x0)/lotsX,lh=(y1-y0)/lotsY;
+      const m=4+decoRng()*5;
+      let bw=lw-m*2,bh=lh-m*2;
+      if(type==='down'){bw*=0.95;bh*=0.95;}
+      if(type==='ind'){bh*=0.6;}
+      const bx=x0+lx*lw+m,by=y0+ly*lh+m;
+      const shade=decoRng();
+      deco.buildings.push({x:bx,y:by,w:bw,h:bh,type,shade,
+        win:decoRng()<0.8});
+    }
+  }
+  // parks & trees
+  deco.parks.push({x:184,y:584,w:432,h:282,name:'Calder Park'});
+  deco.parks.push({x:902,y:234,w:178,h:282,name:'Eastbank Green'});
+  for(const p of deco.parks){
+    const n=Math.floor(p.w*p.h/2600);
+    for(let i=0;i<n;i++)deco.trees.push({x:p.x+8+decoRng()*(p.w-16),y:p.y+8+decoRng()*(p.h-16),r:3+decoRng()*3.5});
+  }
+})();
+
+/* ---------- state ---------- */
+const S={
+  time:0,paused:false,speed:1,acc:0,mode:'fixed',heat:true,
+  rng:mulberry32(SEED),vid:0,
+  vehs:[],arrivals:0,waitSum:0,respSum:0,respN:0,
+  rushUntil:0,bridgeClosed:false,bridgeUntil:0,
+  pending:[],nextAmb:45,
+  sig:[],hist:[],nextSample:1,arrSince:0,
+  bench:{on:false,f:[false,false,false]},
+  selected:-1,
+  sumV:0,sumSp:0,nV:0,gridN:0,
+  distSpd:[0,0,0,0,0],distN:[0,0,0,0,0],
+  eta:null,
+};
+function resetSignals(){
+  S.sig=[];
+  for(let i=0;i<9;i++){
+    const c=i%3,r=(i/3)|0;
+    S.sig.push({ph:PH.EWG,t:0,ewG:12,qEW:0,qNS:0,sqEW:0,sqNS:0,
+      amb:null,target:null,off:((r*3+c)%3)*10,manualPh:null});
+  }
+}
+function resetSim(keepLog){
+  if(S.selected>=0)selectInter(-1);
+  S.rng=mulberry32(SEED);
+  S.time=0;S.acc=0;S.vid=0;S.vehs=[];
+  S.arrivals=0;S.waitSum=0;S.respSum=0;S.respN=0;
+  S.rushUntil=0;S.bridgeClosed=false;S.bridgeUntil=0;
+  S.pending=[];S.nextAmb=40+S.rng()*30;
+  S.hist=[];S.nextSample=1;S.arrSince=0;S.eta=null;S.spawnAcc=0;
+  S.bench={on:false,f:[false,false,false]};
+  resetSignals();
+  if(!keepLog)log('Simulation reset to seed 20261207.','info');
+  syncBridgeBtn();
+}
+
+/* ---------- vehicles ---------- */
+const VTYPE={
+  sedan:{len:20,w:10,vmax:13,acc:3.2,T:1.05},
+  van:  {len:25,w:11,vmax:11.5,acc:2.8,T:1.10},
+  bus:  {len:36,w:12,vmax:10.5,acc:2.2,T:1.15},
+  amb:  {len:25,w:11,vmax:16,acc:4.0,T:0.70},
+};
+const SEDAN_COLS=['#c9524f','#4f7fc9','#c9a24f','#7a8699','#5fa463','#8a6fc9','#d0d4da','#41506b','#b7699a','#68b7c9'];
+function spawnVehicle(type,stub,lane,s0){
+  if(S.vehs.length>=220)return null;
+  const tp=VTYPE[type];
+  const v={id:++S.vid,type,seg:stub,lane:lane??(S.rng()<0.5?0:1),
+    s:s0??(2+S.rng()*18),v:2+S.rng()*tp.vmax*0.6,
+    len:tp.len,w:tp.w,vmax:tp.vmax*(0.92+S.rng()*0.16),acc:tp.acc,T:tp.T,
+    wait:0,dead:false,born:S.time,
+    col:type==='sedan'?SEDAN_COLS[(S.rng()*SEDAN_COLS.length)|0]:(type==='van'?'#e8e4d8':type==='bus'?'#3f74c9':'#f4f6f8'),
+    tgtSeg:null,tgtS:0,flash:S.rng()*6};
+  S.vehs.push(v);return v;
+}
+function dispatchAmbulance(tag){
+  const stub=segs.find(s=>s.ax==='v'&&s.c===1150&&s.dir===-1&&s.a===550&&s.b===200);
+  const lane=S.rng()<0.5?0:1;
+  const arr=lane?stub.L1:stub.L0;
+  if(arr.some(w=>w.s<26)){S.pending.push({t:S.time+8,fn:()=>dispatchAmbulance(tag)});return;}
+  const v=spawnVehicle('amb',stub,lane,2+S.rng()*8);
+  if(!v)return;
+  v.tgtSeg=AMB_TARGET;v.tgtS=124;v.tag=tag;
+  log(`🚑 Ambulance #${v.id} dispatched (${tag}) → Hospital District. ETA computing…`,'amb');
+}
+function hospitalArrive(v){
+  v.dead=true;
+  const rt=S.time-v.born;
+  S.respSum+=rt;S.respN++;
+  for(const st of S.sig)if(st.amb&&st.tgtSeg===AMB_TARGET)st.amb=null;
+  log(`🏥 Ambulance #${v.id} arrived at hospital — response ${rt.toFixed(1)} s.`,'amb');
+}
+function arrived(v){
+  v.dead=true;S.arrivals++;S.arrSince++;S.waitSum+=v.wait;
+}
+
+/* ---------- signal controllers ---------- */
+function axisOf(ph){return(ph===PH.EWG||ph===PH.EWA)?'EW':'NS';}
+function ctrlIntersection(i,dt){
+  const st=S.sig[i];
+  if(S.mode==='fixed'){
+    const am=3,cyc=2*st.ewG+2*am;
+    const t=((S.time+st.off)%cyc+cyc)%cyc;
+    st.ph=t<st.ewG?PH.EWG:(t<st.ewG+am?PH.EWA:(t<st.ewG+am+st.ewG?PH.NSG:PH.NSA));
+    st.t=t<st.ewG?t-st.ewG:(t<st.ewG+am?t-st.ewG-am:(t<st.ewG+am+st.ewG?t-st.ewG-am-st.ewG:t-st.ewG-am-st.ewG-st.ewG));
+    return;
+  }
+  st.t+=dt;
+  const myAxis=axisOf(st.ph);
+  const isGreen=(st.ph===PH.EWG||st.ph===PH.NSG);
+  if(S.mode==='manual'){
+    if(st.target==null)return;
+    const wantG=st.target==='EW'?PH.EWG:PH.NSG;
+    if(st.ph===wantG){st.target=null;log(`I${i}: manual override applied → ${wantG===PH.EWG?'EW':'NS'} green.`,'sig');return;}
+    if(!isGreen){ // in amber: amber leads to other green
+      const after=st.ph===PH.EWA?PH.NSG:PH.EWG;
+      if(after===wantG||st.t>1.6){st.ph=wantG;st.t=0;st.target=null;st.amb=null;}
+    }else{ // green of wrong axis -> go to the amber that precedes target
+      st.ph=wantG===PH.EWG?PH.NSA:PH.EWA;st.t=0;
+    }
+    return;
+  }
+  // adaptive
+  const minG=6,maxG=(st.amb&&st.amb===myAxis)?40:clamp(st.ewG+8,10,30);
+  if(isGreen){
+    const qMine=myAxis==='EW'?st.qEW:st.qNS;
+    const qOther=myAxis==='EW'?st.qNS:st.qEW;
+    let sw=false;
+    if(st.amb&&st.amb!==myAxis&&st.t>=minG)sw=true;
+    else if(st.t>=maxG)sw=true;
+    else if(st.t>=minG&&qMine===0&&qOther>=3)sw=true;
+    if(sw){st.ph=myAxis==='EW'?PH.EWA:PH.NSA;st.t=0;}
+  }else{
+    if(st.t>3){
+      const nxt=st.ph===PH.EWA?PH.NSG:PH.EWG;
+      st.ph=nxt;st.t=0;
+      if(st.amb&&axisOf(nxt)===st.amb){log(`I${i}: 🚦 emergency preemption → ${axisOf(nxt)} green.`,'sig');st.amb=null;}
+    }
+  }
+}
+function requestPreemption(v){
+  if(S.mode!=='adaptive')return;
+  const sg=v.seg;
+  if(sg.n1==null)return;
+  const d=sg.len-v.s;
+  if(d>150||d<0)return;
+  const st=S.sig[sg.n1];
+  const ax=sg.ax==='h'?'EW':'NS';
+  const isGreen=(ax==='EW')?(st.ph===PH.EWG):(st.ph===PH.NSG);
+  const isAmber=(st.ph===PH.EWA||st.ph===PH.NSA);
+  if(!isGreen&&!isAmber)st.amb=ax;
+}
+
+/* ---------- crises & benchmark ---------- */
+function crisisRush(){S.rushUntil=S.time+60;log('🌊 Crisis 1 — Rush-Hour Commute Wave: inbound spawn rate +80% for 60 s.','crisis');}
+function crisisBridge(){
+  S.bridgeClosed=true;S.bridgeUntil=S.time+55;
+  log('🌉 Crisis 2 — North Bridge CLOSED for 55 s. Expect diversion pressure & spillback at both banks.','crisis');
+  syncBridgeBtn();
+}
+function crisisAmb(){
+  for(let k=0;k<3;k++)S.pending.push({t:S.time+k*6,fn:()=>dispatchAmbulance('crisis 3')});
+  log('🚨 Crisis 3 — Multi-Ambulance Emergency: 3 priority units en route to Hospital District.','crisis');
+}
+function startBench(){
+  resetSim(true);
+  S.bench={on:true,f:[false,false,false]};
+  log('🧪 3-minute stress benchmark armed: all 3 crises fire deterministically at t=15 s, 55 s, 95 s.','info');
+}
+const BENCH_T=[15,55,95],BENCH_FN=[crisisRush,crisisBridge,crisisAmb];
+function stepBenchmark(){
+  if(!S.bench.on)return;
+  for(let i=0;i<3;i++){
+    if(!S.bench.f[i]&&S.time>=BENCH_T[i]){
+      S.bench.f[i]=true;BENCH_FN[i]();
+      log(`⏱ Benchmark event ${i+1}/3 triggered at t=${BENCH_T[i]} s.`,'info');
+    }
+  }
+  if(S.bench.f[2]&&S.time>95+55){
+    S.bench.on=false;
+    log('🏁 Benchmark complete — reset and re-run in the other control mode to compare on the same seed.','info');
+  }
+}
+
+/* ---------- simulation step ---------- */
+function spawnLogic(dt){
+  const rate=2.0*(S.rushUntil>S.time?1.8:1);
+  S.spawnAcc=(S.spawnAcc||0)+rate*dt;
+  while(S.spawnAcc>=1){
+    S.spawnAcc-=1;
+    if(S.vehs.length>=220)break;
+    const stub=spawnStubs[(S.rng()*spawnStubs.length)|0];
+    const lane=S.rng()<0.5?0:1;
+    const arr=lane?stub.L1:stub.L0;
+    let blocked=false;
+    for(const w of arr)if(w.s<40){blocked=true;break;}
+    if(blocked)continue;
+    const r=S.rng();
+    const type=r<0.55?'sedan':(r<0.75?'van':(r<0.85?'bus':'sedan'));
+    spawnVehicle(type,stub,lane,0);
+  }
+  if(S.time>=S.nextAmb){dispatchAmbulance('routine run');S.nextAmb=S.time+50+S.rng()*40;}
+}
+function idmAccel(v,gap,leadV){
+  const s0=2.2,a=v.acc,b=4.5;
+  let acc=a*(1-Math.pow(clamp(v.v/v.vmax,0,1.3),4));
+  if(gap<220){
+    const dv=leadV?leadV.v-v.v:0;
+    const sStar=s0+Math.max(0,v.v*v.T+v.v*dv/(2*Math.sqrt(a*b)));
+    const g=Math.max(gap,0.4);
+    acc-=a*sStar*sStar/(g*g);
+  }
+  return acc;
+}
+function updateVehicles(dt){
+  for(const sg of segs){sg.L0.length=0;sg.L1.length=0;}
+  for(const v of S.vehs){const sg=v.seg;(v.lane?sg.L1:sg.L0).push(v);}
+  for(const sg of segs){sg.L0.sort((a,b)=>a.s-b.s);sg.L1.sort((a,b)=>a.s-b.s);}
+  S.sumV=0;S.sumSp=0;S.nV=0;S.gridN=0;
+  S.distSpd=[0,0,0,0,0];S.distN=[0,0,0,0,0];
+  for(const st of S.sig){st.qEW=0;st.qNS=0;st.sqEW=0;st.sqNS=0;}
+  for(const v of S.vehs)if(v.type==='amb'&&v.seg.n1!=null)requestPreemption(v);
+
+  for(const sg of segs){
+    for(const arr of [sg.L0,sg.L1]){
+      for(let i=arr.length-1;i>=0;i--){
+        const v=arr[i];
+        if(v.dead)continue;
+        let lead=(i<arr.length-1&&arr[i+1].seg===sg&&!arr[i+1].dead)?arr[i+1]:null;
+        let gap=lead?lead.s-lead.len-v.s:1e9;
+        let leadV=lead;
+        // obstacle only from signals/bridge; green = free flow across boundary
+        let obst=1e9;
+        if(sg.n1!=null){
+          const st=S.sig[sg.n1];
+          const ax=sg.ax==='h'?'EW':'NS';
+          const isGreen=ax==='EW'?st.ph===PH.EWG:st.ph===PH.NSG;
+          const isAmber=st.ph===PH.EWA||st.ph===PH.NSA;
+          const dStop=sg.len-STOPD-v.s;
+          if(!isGreen&&dStop>-4){
+            if(!isAmber||dStop>30)obst=Math.min(obst,Math.max(dStop,0.1));
+          }
+          // queue spilling across the boundary into next segment
+          if(!lead&&sg.next){
+            const narr=v.lane?sg.next.L1:sg.next.L0;
+            if(narr.length&&narr[0].s<70){
+              const g2=(sg.len-v.s)+narr[0].s-narr[0].len;
+              if(g2<gap){gap=g2;leadV=narr[0];}
+            }
+          }
+          // queue counters for controllers
+          const d=sg.len-v.s;
+          if(d<240){
+            if(ax==='EW'){st.qEW++;if(v.v<1)st.sqEW++;}
+            else{st.qNS++;if(v.v<1)st.sqNS++;}
+          }
+        }
+        if(sg.bridge&&S.bridgeClosed&&v.s<sg.bS){
+          obst=Math.min(obst,Math.max(sg.bS-v.s,0.1));
+        }
+        gap=Math.min(gap,obst);
+        const acc=idmAccel(v,gap,leadV);
+        v.v=Math.max(0,v.v+acc*dt);
+        if(v.v<2)v.wait+=dt;
+        let ns=v.s+v.v*dt;
+        // anti-overlap clamp (never behind the segment start)
+        if(lead&&ns>lead.s-lead.len-0.4){ns=Math.max(lead.s-lead.len-0.4,0);v.v=0;}
+        v.s=Math.max(ns,0);
+        // stats accumulation
+        S.sumV++;S.sumSp+=v.v;
+        if(v.v<1)S.gridN++;
+        S.distSpd[sg.d]+=v.v;S.distN[sg.d]++;
+        // segment congestion EMA
+        // (computed below per segment)
+        // transfer / arrival
+        if(v.s>=sg.len){
+          if(sg.n1==null){arrived(v);continue;}
+          if(sg.next){
+            const narr=v.lane?sg.next.L1:sg.next.L0;
+            if(narr.length&&narr[0].s-narr[0].len<1.5){v.s=sg.len-0.01;v.v=0;}
+            else{v.s-=sg.len;v.seg=sg.next;}
+          }
+          else{arrived(v);continue;}
+        }
+        if(v.tgtSeg&&v.seg===v.tgtSeg&&v.s>=v.tgtS){hospitalArrive(v);continue;}
+      }
+    }
+    // per-segment congestion
+    const n=sg.L0.length+sg.L1.length;
+    if(n>0){
+      let sv=0;for(const v of sg.L0)sv+=v.v;for(const v of sg.L1)sv+=v.v;
+      const target=clamp(1-(sv/n)/7,0,1);
+      sg.cong=lerp(sg.cong,target,0.03);
+    }else sg.cong*=0.97;
+  }
+  if(S.vehs.some(v=>v.dead))S.vehs=S.vehs.filter(v=>!v.dead);
+  // ambulance ETA
+  S.eta=null;
+  for(const v of S.vehs){
+    if(v.type!=='amb')continue;
+    let rem=0,sg=v.seg,guard=0;
+    while(sg&&guard++<12){
+      if(sg===v.tgtSeg){rem+=Math.max(v.tgtS-v.s,0);break;}
+      rem+=sg.len-v.s;
+      sg=sg.next;
+    }
+    if(rem>0&&(S.eta==null||rem<S.eta))S.eta=rem/Math.max(v.v,4);
+  }
+}
+function sampleHist(){
+  const n=Math.max(1,S.sumV);
+  const qTot=S.sig.reduce((a,s)=>a+s.sqEW+s.sqNS,0);
+  const dist=DISTRICTS.map((_,i)=>{
+    if(S.distN[i]===0)return 0;
+    return clamp(1-(S.distSpd[i]/S.distN[i])/9,0,1)*100;
+  });
+  S.hist.push({t:S.time,q:qTot,thr:S.arrSince*60,
+    spd:S.sumSp/n*3.6,cong:clamp(1-(S.sumSp/n)/9,0,1)*100,dist});
+  if(S.hist.length>300)S.hist.shift();
+  S.arrSince=0;S.nextSample+=1;
+}
+function step(dt){
+  S.time+=dt;
+  stepBenchmark();
+  // crisis timers
+  if(S.bridgeClosed&&S.time>=S.bridgeUntil){
+    S.bridgeClosed=false;log('🌉 North Bridge reopened to traffic.','info');syncBridgeBtn();
+  }
+  for(let i=S.pending.length-1;i>=0;i--){
+    if(S.time>=S.pending[i].t){const p=S.pending[i];S.pending.splice(i,1);p.fn();}
+  }
+  spawnLogic(dt);
+  for(let i=0;i<9;i++)ctrlIntersection(i,dt);
+  updateVehicles(dt);
+  if(S.time>=S.nextSample)sampleHist();
+}
+
+/* ---------- rendering ---------- */
+const cv=$('#city'),ctx=cv.getContext('2d');
+const bg=document.createElement('canvas'),bctx=bg.getContext('2d');
+let view={scale:1,ox:0,oy:0,dpr:1};
+const RM=window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
+
+function resize(){
+  const wrap=$('#mapwrap');
+  const w=wrap.clientWidth,h=wrap.clientHeight;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.max(2,w*dpr);cv.height=Math.max(2,h*dpr);
+  bg.width=cv.width;bg.height=cv.height;
+  view.scale=Math.max(w/W,h/H);
+  view.ox=(w-W*view.scale)/2;view.oy=(h-H*view.scale)/2;view.dpr=dpr;
+  drawBackground();
+}
+function setT(c){c.setTransform(view.dpr*view.scale,0,0,view.dpr*view.scale,view.dpr*view.ox,view.dpr*view.oy);}
+function worldFromEvent(e){
+  const r=cv.getBoundingClientRect();
+  const x=(e.clientX-r.left-view.ox)/view.scale;
+  const y=(e.clientY-r.top-view.oy)/view.scale;
+  return{x,y};
+}
+function drawBackground(){
+  const c=bctx;
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,bg.width,bg.height);
+  setT(c);
+  // ground
+  c.fillStyle='#0f1726';c.fillRect(-40,-40,W+80,H+80);
+  // district tints
+  const zones=[
+    {x:20,y:18,w:1260,h:130,d:0},{x:184,y:234,w:432,h:282,d:1},
+    {x:880,y:18,w:400,h:130,d:2},{x:20,y:940,w:1260,h:110,d:3},{x:1180,y:584,w:100,h:280,d:3},
+    {x:18,y:230,w:100,h:640,d:4},
+  ];
+  for(const z of zones){
+    c.fillStyle=DIST_COLOR[z.d]+'14';
+    c.fillRect(z.x,z.y,z.w,z.h);
+    c.strokeStyle=DIST_COLOR[z.d]+'30';c.lineWidth=1;
+    c.strokeRect(z.x+.5,z.y+.5,z.w-1,z.h-1);
+  }
+  c.font='600 13px ui-sans-serif,system-ui,sans-serif';
+  c.fillStyle='rgba(220,230,245,0.5)';
+  c.fillText('RESIDENTIAL NORTH',34,44);
+  c.fillText('DOWNTOWN',206,264);
+  c.fillText('HOSPITAL DISTRICT',894,44);
+  c.fillText('INDUSTRIAL PARK',34,972);
+  c.fillText('TECH QUARTER',30,256);
+  // river
+  const rg=c.createLinearGradient(RIVER.x0,0,RIVER.x1,0);
+  rg.addColorStop(0,'#123a52');rg.addColorStop(.5,'#164a66');rg.addColorStop(1,'#123a52');
+  c.fillStyle=rg;c.fillRect(RIVER.x0,-10,RIVER.x1-RIVER.x0,H+20);
+  c.strokeStyle='rgba(120,200,230,0.25)';c.lineWidth=2;
+  c.strokeRect(RIVER.x0,-10,RIVER.x1-RIVER.x0,H+20);
+  c.save();c.translate(RIVER.x0+36,500);c.rotate(-Math.PI/2);
+  c.fillStyle='rgba(150,210,235,0.4)';c.font='600 12px ui-sans-serif,sans-serif';
+  c.fillText('CALDER RIVER',-40,4);c.restore();
+  // parks
+  for(const p of deco.parks){
+    c.fillStyle='#14301f';c.fillRect(p.x,p.y,p.w,p.h);
+    c.strokeStyle='#1f4a2e';c.strokeRect(p.x+.5,p.y+.5,p.w-1,p.h-1);
+    c.fillStyle='rgba(140,220,160,0.55)';c.font='600 11px ui-sans-serif,sans-serif';
+    c.fillText(p.name,p.x+8,p.y+16);
+  }
+  c.fillStyle='#2c6e43';
+  for(const t of deco.trees){c.beginPath();c.arc(t.x,t.y,t.r,0,7);c.fill();}
+  // buildings
+  for(const b of deco.buildings){
+    if(b.type==='hosp')continue;
+    let fill,stroke;
+    if(b.type==='down'){const g=28+b.shade*26;fill=`rgb(${g},${g+8},${g+22})`;stroke='rgba(140,170,230,0.35)';}
+    else if(b.type==='ind'){fill=`rgb(${44+b.shade*14},${40+b.shade*12},${38+b.shade*10})`;stroke='rgba(255,190,110,0.25)';}
+    else if(b.type==='tech'){const g=34+b.shade*22;fill=`rgb(${g},${g+6},${g+20})`;stroke='rgba(170,140,255,0.3)';}
+    else{const g=30+b.shade*18;fill=`rgb(${g+6},${g+4},${g+10})`;stroke='rgba(160,180,210,0.22)';}
+    c.fillStyle=fill;c.fillRect(b.x,b.y,b.w,b.h);
+    c.strokeStyle=stroke;c.lineWidth=1;c.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);
+    if(b.win&&b.type!=='ind'){
+      c.fillStyle='rgba(255,224,150,0.16)';
+      for(let wx=b.x+3;wx<b.x+b.w-3;wx+=6)
+        for(let wy=b.y+3;wy<b.y+b.h-3;wy+=6)
+          if(((wx*7+wy*13)|0)%3===0)c.fillRect(wx,wy,2.4,2.4);
+    }
+  }
+  // hospital
+  c.fillStyle='#e8ecf2';c.fillRect(HOSP.x,HOSP.y,HOSP.w,HOSP.h);
+  c.strokeStyle='#ff6b6b';c.lineWidth=2;c.strokeRect(HOSP.x+1,HOSP.y+1,HOSP.w-2,HOSP.h-2);
+  c.fillStyle='#ff5d5d';
+  c.fillRect(HOSP.x+HOSP.w/2-5,HOSP.y+12,10,30);
+  c.fillRect(HOSP.x+HOSP.w/2-15,HOSP.y+22,30,10);
+  c.fillStyle='#9fb2cc';c.font='600 10px ui-sans-serif,sans-serif';
+  c.fillText('ST. MARY\u2019S HOSPITAL',HOSP.x-6,HOSP.y+HOSP.h+12);
+  // driveway to door bay
+  c.strokeStyle='rgba(255,120,120,0.5)';c.lineWidth=3;c.setLineDash([4,4]);
+  c.beginPath();c.moveTo(HOSP.x+2,HOSP.doorY);c.lineTo(HOSP.x-30,HOSP.doorY);c.stroke();
+  c.setLineDash([]);
+  // roads
+  c.fillStyle='#252e42';
+  for(const sg of segs){
+    if(sg.ax!=='h')continue;
+    c.fillRect(Math.min(sg.a,sg.b),sg.c-HALF,sg.len,HALF*2);
+  }
+  for(const sg of segs){
+    if(sg.ax!=='v')continue;
+    c.fillRect(sg.c-HALF,Math.min(sg.a,sg.b),HALF*2,sg.len);
+  }
+  // riverbank quays on middle road
+  c.fillStyle='#1a2334';
+  c.fillRect(RIVER.x0-14,550-HALF,14,HALF*2);
+  c.fillRect(RIVER.x1,550-HALF,14,HALF*2);
+  // lane markings
+  c.lineWidth=1.4;
+  for(const sg of segs){
+    const horiz=sg.ax==='h';
+    const a0=Math.min(sg.a,sg.b),a1=Math.max(sg.a,sg.b);
+    const skip0=(sg.n0!=null)?HALF+8:0,skip1=(sg.n1!=null)?HALF+8:0;
+    const s0=a0+skip0,s1=a1-skip1;
+    if(s1<=s0)continue;
+    // edge lines
+    c.strokeStyle='rgba(255,255,255,0.20)';
+    for(const off of [-HALF+1.5,HALF-1.5]){
+      c.beginPath();
+      if(horiz){c.moveTo(s0,sg.c+off);c.lineTo(s1,sg.c+off);}
+      else{c.moveTo(sg.c+off,s0);c.lineTo(sg.c+off,s1);}
+      c.stroke();
+    }
+    // centre line (yellow)
+    c.strokeStyle='rgba(255,205,90,0.4)';
+    c.beginPath();
+    if(horiz){c.moveTo(s0,sg.c);c.lineTo(s1,sg.c);}else{c.moveTo(sg.c,s0);c.lineTo(sg.c,s1);}
+    c.stroke();
+    // dashed lane divider between same-direction lanes
+    c.strokeStyle='rgba(255,255,255,0.30)';c.setLineDash([9,11]);
+    const off=sg.dir>0?(sg.ax==='h'?1:-1):(sg.ax==='h'?-1:1);
+    const lo=LANE_OFS[0]+ (LANE_OFS[1]-LANE_OFS[0])/2;
+    const midOff=(sg.ax==='h')?sg.c+off*lo:sg.c+off*lo;
+    c.beginPath();
+    if(horiz){c.moveTo(s0,midOff);c.lineTo(s1,midOff);}else{c.moveTo(midOff,s0);c.lineTo(midOff,s1);}
+    c.stroke();c.setLineDash([]);
+  }
+  // intersection boxes, crosswalks, stop lines, turn pockets, signal heads
+  for(let i=0;i<9;i++){
+    const cx=XS[i%3],cy=YS[(i/3)|0];
+    c.fillStyle='#252e42';c.fillRect(cx-BOX,cy-BOX,BOX*2,BOX*2);
+    // crosswalks (4 sides)
+    c.fillStyle='rgba(240,245,255,0.4)';
+    for(let k=-HALF+3;k<HALF-3;k+=7){
+      c.fillRect(cx-56,cy+k,8,4.4);           // west band (bars horizontal)
+      c.fillRect(cx+48,cy+k,8,4.4);           // east band
+      c.fillRect(cx+k,cy-56,4.4,8);           // north band
+      c.fillRect(cx+k,cy+48,4.4,8);           // south band
+    }
+    // stop lines (one per approach, on the stopping side)
+    c.strokeStyle='rgba(255,255,255,0.55)';c.lineWidth=2.4;
+    c.beginPath();
+    c.moveTo(cx-STOPD,cy+2);c.lineTo(cx-STOPD,cy+HALF-2);   // EB approach
+    c.moveTo(cx+STOPD,cy-HALF+2);c.lineTo(cx+STOPD,cy-2);   // WB
+    c.moveTo(cx-HALF+2,cy-STOPD);c.lineTo(cx-2,cy-STOPD);   // SB (lanes west)
+    c.moveTo(cx+2,cy+STOPD);c.lineTo(cx+HALF-2,cy+STOPD);   // NB (lanes east)
+    c.stroke();
+    // turn pockets (decorative, right side of each approach)
+    c.fillStyle='#252e42';
+    c.fillRect(cx-112,cy+HALF,56,15);   // EB right-turn pocket
+    c.fillRect(cx+56,cy-HALF-15,56,15); // WB
+    c.fillRect(cx-HALF-15,cy-112,15,56);// SB
+    c.fillRect(cx+HALF,cy+56,15,56);    // NB
+    c.strokeStyle='rgba(255,255,255,0.22)';c.lineWidth=1;c.setLineDash([5,5]);
+    c.strokeRect(cx-112,cy+HALF,56,15);
+    c.strokeRect(cx+56,cy-HALF-15,56,15);
+    c.strokeRect(cx-HALF-15,cy-112,15,56);
+    c.strokeRect(cx+HALF,cy+56,15,56);
+    c.setLineDash([]);
+    // pocket arrows
+    c.strokeStyle='rgba(255,255,255,0.35)';c.lineWidth=1.6;
+    c.beginPath();c.moveTo(cx-84,cy+HALF+7.5);c.lineTo(cx-66,cy+HALF+7.5);
+    c.lineTo(cx-70,cy+HALF+4);c.moveTo(cx-66,cy+HALF+7.5);c.lineTo(cx-70,cy+HALF+11);c.stroke();
+  }
+  // bridges
+  for(const row of [0,2]){
+    const y=YS[row];
+    c.fillStyle='#2c3550';
+    c.fillRect(RIVER.x0-6,y-HALF-3,RIVER.x1-RIVER.x0+12,HALF*2+6);
+    c.strokeStyle='#4a5878';c.lineWidth=2.4;
+    c.beginPath();
+    c.moveTo(RIVER.x0-6,y-HALF-3);c.lineTo(RIVER.x1+6,y-HALF-3);
+    c.moveTo(RIVER.x0-6,y+HALF+3);c.lineTo(RIVER.x1+6,y+HALF+3);
+    c.stroke();
+    c.strokeStyle='rgba(120,200,230,0.2)';c.lineWidth=1;
+    for(let x=RIVER.x0;x<=RIVER.x1;x+=12){
+      c.beginPath();c.moveTo(x,y-HALF-3);c.lineTo(x,y-HALF+2);
+      c.moveTo(x,y+HALF-2);c.lineTo(x,y+HALF+3);c.stroke();
+    }
+    c.fillStyle='rgba(190,215,240,0.55)';c.font='600 10px ui-sans-serif,sans-serif';
+    c.fillText(row===0?'NORTH BRIDGE':'SOUTH BRIDGE',RIVER.x0-4,y-HALF-10);
+  }
+  // mid-road lookouts
+  c.fillStyle='rgba(150,180,220,0.4)';c.font='600 9px ui-sans-serif,sans-serif';
+  c.fillText('WEST LOOKOUT',RIVER.x0-92,550-HALF-8);
+  c.fillText('EAST LOOKOUT',RIVER.x1+16,550-HALF-8);
+  c.setTransform(1,0,0,1,0,0);
+}
+function roundRect(c,x,y,w,h,r){
+  c.beginPath();
+  c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+}
+function drawVehicle(c,v){
+  const p=lanePos(v.seg,v.lane,v.s);
+  c.save();c.translate(p.x,p.y);c.rotate(segAngle(v.seg));
+  const L=v.len,Wd=v.w;
+  if(v.type==='amb'){
+    const f=Math.floor(S.time*6+v.flash)%2;
+    const rm=RM.matches;
+    // glow
+    c.fillStyle=rm?'rgba(120,150,255,0.25)':(f?'rgba(255,60,60,0.30)':'rgba(70,110,255,0.30)');
+    c.beginPath();c.arc(-L*0.45,0,L*0.9,0,7);c.fill();
+    c.fillStyle='#f4f6f8';roundRect(c,-L,-Wd/2,L,Wd,3);c.fill();
+    c.fillStyle=rm?'#5d8bff':(f?'#ff4d4d':'#4d7dff');
+    c.fillRect(-L*0.62,-Wd/2+1.5,L*0.16,Wd-3);
+    c.fillStyle='#ff4d4d';c.fillRect(-L*0.30,-Wd/2+1.5,L*0.10,Wd-3);
+    c.fillStyle='#20262e';c.fillRect(-L*0.16,-Wd/2+2,L*0.14,Wd-4);
+    c.strokeStyle='rgba(20,26,36,0.8)';c.lineWidth=1;roundRect(c,-L,-Wd/2,L,Wd,3);c.stroke();
+  }else if(v.type==='bus'){
+    c.fillStyle=v.col;roundRect(c,-L,-Wd/2,L,Wd,3);c.fill();
+    c.fillStyle='rgba(220,235,255,0.75)';
+    for(let wx=-L+5;wx<-6;wx+=7)c.fillRect(wx,-Wd/2+2,4.6,Wd-4);
+    c.fillStyle='rgba(20,26,36,0.5)';c.fillRect(-3,-Wd/2+2,2.4,Wd-4);
+    c.strokeStyle='rgba(10,14,22,0.7)';c.lineWidth=1;roundRect(c,-L,-Wd/2,L,Wd,3);c.stroke();
+  }else if(v.type==='van'){
+    c.fillStyle=v.col;roundRect(c,-L,-Wd/2,L,Wd,2.5);c.fill();
+    c.fillStyle='rgba(30,38,52,0.55)';c.fillRect(-L*0.22,-Wd/2+1.6,L*0.16,Wd-3.2);
+    c.strokeStyle='rgba(10,14,22,0.6)';c.lineWidth=1;roundRect(c,-L,-Wd/2,L,Wd,2.5);c.stroke();
+  }else{
+    c.fillStyle=v.col;roundRect(c,-L,-Wd/2,L,Wd,3.4);c.fill();
+    c.fillStyle='rgba(25,32,46,0.7)';c.fillRect(-L*0.30,-Wd/2+1.8,L*0.17,Wd-3.6);
+    c.fillStyle='rgba(255,240,190,0.8)';c.fillRect(-1.6,-Wd/2+1.4,1.4,2.2);c.fillRect(-1.6,Wd/2-3.6,1.4,2.2);
+    c.strokeStyle='rgba(10,14,22,0.6)';c.lineWidth=1;roundRect(c,-L,-Wd/2,L,Wd,3.4);c.stroke();
+  }
+  c.restore();
+}
+function drawSignals(c){
+  for(let i=0;i<9;i++){
+    const st=S.sig[i],cx=XS[i%3],cy=YS[(i/3)|0];
+    // 4 signal heads (one per approach), near-side right
+    const heads=[
+      {x:cx-56,y:cy+40,ax:'EW'},{x:cx+47,y:cy-60,ax:'EW'},
+      {x:cx-60,y:cy-51,ax:'NS'},{x:cx+47,y:cy+40,ax:'NS'},
+    ];
+    for(const hd of heads){
+      const green=hd.ax==='EW'?st.ph===PH.EWG:st.ph===PH.NSG;
+      const amber=hd.ax==='EW'?st.ph===PH.EWA:st.ph===PH.NSA;
+      c.fillStyle='#0c1220';roundRect(c,hd.x,hd.y,9,21,2.5);c.fill();
+      c.strokeStyle='#2c3a58';c.lineWidth=1;roundRect(c,hd.x,hd.y,9,21,2.5);c.stroke();
+      const dots=[[hd.x+4.5,hd.y+4,'#ff4d4d',!green&&!amber],[hd.x+4.5,hd.y+10.5,'#ffb020',amber],[hd.x+4.5,hd.y+17,'#39d98a',green]];
+      for(const [dx,dy,col,on] of dots){
+        c.fillStyle=on?col:'#232c40';
+        c.beginPath();c.arc(dx,dy,2.4,0,7);c.fill();
+        if(on){c.fillStyle=col+'44';c.beginPath();c.arc(dx,dy,4.6,0,7);c.fill();}
+      }
+    }
+    // countdown ring
+    const isGreen=st.ph===PH.EWG||st.ph===PH.NSG;
+    const dur=isGreen?(S.mode==='fixed'?st.ewG:clamp(st.ewG+8,10,30)):3;
+    const rem=clamp(dur-st.t,0,dur);
+    const frac=dur>0?rem/dur:0;
+    const col=isGreen?'#39d98a':'#ffb020';
+    c.strokeStyle='rgba(12,18,32,0.85)';c.lineWidth=5;
+    c.beginPath();c.arc(cx,cy,12,0,7);c.stroke();
+    c.strokeStyle=col;c.lineWidth=3;
+    c.beginPath();c.arc(cx,cy,12,-Math.PI/2,-Math.PI/2+frac*Math.PI*2);c.stroke();
+    c.fillStyle='#dce5f2';c.font='700 9px ui-sans-serif,sans-serif';c.textAlign='center';
+    c.fillText(Math.ceil(rem),cx,cy+3);c.textAlign='left';
+    // selection highlight
+    if(S.selected===i){
+      c.strokeStyle='#37c8f0';c.lineWidth=2;c.setLineDash([6,5]);
+      c.strokeRect(cx-BOX-8,cy-BOX-8,(BOX+8)*2,(BOX+8)*2);
+      c.setLineDash([]);
+    }
+    // ambulance target bay pulse
+    if(S.eta!=null&&i===5){
+      const pu=RM.matches?0.5:(S.time%1);
+      c.strokeStyle=`rgba(93,139,255,${0.7-pu*0.5})`;c.lineWidth=2;
+      c.beginPath();c.arc(HOSP.doorX,HOSP.doorY,6+pu*10,0,7);c.stroke();
+    }
+  }
+}
+function render(){
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.drawImage(bg,0,0);
+  setT(ctx);
+  const c=ctx;
+  // river shimmer
+  if(!RM.matches){
+    c.strokeStyle='rgba(140,210,240,0.14)';c.lineWidth=1.4;
+    for(let k=0;k<3;k++){
+      c.beginPath();
+      const ph=S.time*0.7+k*2.1;
+      for(let y=0;y<=H;y+=24){
+        const x=RIVER.x0+14+k*20+Math.sin(y*0.02+ph)*6;
+        if(y===0)c.moveTo(x,y);else c.lineTo(x,y);
+      }
+      c.stroke();
+    }
+  }
+  // congestion heatmap
+  if(S.heat){
+    for(const sg of segs){
+      if(sg.cong<0.3)continue;
+      const a=clamp((sg.cong-0.28)*0.9,0,0.55);
+      for(const lane of [0,1]){
+        const p0=lanePos(sg,lane,3),p1=lanePos(sg,lane,sg.len-3);
+        c.strokeStyle=`rgba(255,64,40,${a*0.3})`;c.lineWidth=13;c.lineCap='round';
+        c.beginPath();c.moveTo(p0.x,p0.y);c.lineTo(p1.x,p1.y);c.stroke();
+        c.strokeStyle=`rgba(255,90,50,${a*0.85})`;c.lineWidth=5;
+        c.beginPath();c.moveTo(p0.x,p0.y);c.lineTo(p1.x,p1.y);c.stroke();
+      }
+    }
+    c.lineCap='butt';
+  }
+  // bridge closure barriers
+  if(S.bridgeClosed){
+    for(const sg of segs){
+      if(sg.bridge!=='N')continue;
+      const p=lanePos(sg,0,sg.bS);
+      c.save();c.translate(p.x,p.y);c.rotate(segAngle(sg));
+      c.fillStyle='#ff5d5d';c.fillRect(-2,-HALF+4,4,HALF*2-8);
+      c.fillStyle='#ffd9d9';
+      for(let y=-HALF+8;y<HALF-8;y+=10)c.fillRect(-3,y,6,4);
+      c.restore();
+    }
+  }
+  // vehicles
+  for(const v of S.vehs)drawVehicle(c,v);
+  // signals & rings
+  drawSignals(c);
+  ctx.setTransform(1,0,0,1,0,0);
+}
+
+/* ---------- charts ---------- */
+const CHARTS=[
+  {cv:$('#ch1'),tip:$('#tip1'),defs:[
+    {k:'q',name:'Queue depth (stopped veh)',color:'#ffb020',axis:'l'},
+    {k:'thr',name:'Throughput (veh/min)',color:'#37c8f0',axis:'r'}]},
+  {cv:$('#ch2'),tip:$('#tip2'),defs:[
+    {k:'spd',name:'Avg speed (km/h)',color:'#39d98a',axis:'l'},
+    {k:'cong',name:'Congestion (%)',color:'#ff5d5d',axis:'r'}]},
+  {cv:$('#ch3'),tip:$('#tip3'),defs:DISTRICTS.map((n,i)=>({k:'dist',i,short:n.split(' ')[0],name:n,color:DIST_COLOR[i],axis:'l'}))},
+];
+function chartMax(h,defs,axis){
+  let m=1;
+  for(const s of h){
+    for(const d of defs){
+      if(d.axis!==axis)continue;
+      if(d.k==='dist')m=Math.max(m,...s.dist);
+      else m=Math.max(m,s[d.k]);
+    }
+  }
+  return Math.ceil(m*1.15);
+}
+function drawChart(ch){
+  const c=ch.cv.getContext('2d');
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  const w=ch.cv.clientWidth,h=ch.cv.clientHeight;
+  if(ch.cv.width!==w*dpr||ch.cv.height!==h*dpr){ch.cv.width=w*dpr;ch.cv.height=h*dpr;}
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.clearRect(0,0,w,h);
+  const P={l:34,r:34,t:34,b:16};
+  const hist=S.hist;
+  ch.meta=null;
+  // axes frame
+  c.strokeStyle='#22304e';c.lineWidth=1;
+  c.strokeRect(P.l+.5,P.t+.5,w-P.l-P.r-1,h-P.t-P.b-1);
+  if(hist.length<2){
+    c.fillStyle='#5f7192';c.font='11px ui-sans-serif,sans-serif';c.textAlign='center';
+    c.fillText('collecting data…',w/2,h/2+4);c.textAlign='left';
+    return;
+  }
+  const t0=hist[0].t,t1=Math.max(hist[hist.length-1].t,t0+30);
+  const maxL=chartMax(hist,ch.defs,'l'),maxR=chartMax(hist,ch.defs,'r');
+  const X=t=>P.l+(t-t0)/(t1-t0)*(w-P.l-P.r);
+  const YL=v=>h-P.b-clamp(v/maxL,0,1)*(h-P.t-P.b);
+  const YR=v=>h-P.b-clamp(v/maxR,0,1)*(h-P.t-P.b);
+  // gridlines + labels
+  c.fillStyle='#5f7192';c.font='9px ui-sans-serif,sans-serif';
+  for(let g=0;g<=2;g++){
+    const y=P.t+g*(h-P.t-P.b)/2;
+    c.strokeStyle='rgba(34,48,78,0.6)';
+    c.beginPath();c.moveTo(P.l,y+.5);c.lineTo(w-P.r,y+.5);c.stroke();
+    c.textAlign='right';
+    c.fillText(String(Math.round(maxL*(1-g/2))),P.l-4,y+3);
+    c.textAlign='left';
+    if(ch.defs.some(d=>d.axis==='r'))c.fillText(String(Math.round(maxR*(1-g/2))),w-P.r+4,y+3);
+  }
+  c.textAlign='center';
+  c.fillText('t='+Math.round(t0)+'s',P.l+14,h-5);
+  c.fillText('t='+Math.round(t1)+'s',w-P.r-16,h-5);
+  c.textAlign='left';
+  // legend
+  let lx=P.l+2;
+  for(const d of ch.defs){
+    c.fillStyle=d.color;c.fillRect(lx,4,8,3);
+    c.fillStyle='#93a3bd';c.font='9px ui-sans-serif,sans-serif';
+    const label=d.short||d.name;
+    c.fillText(label,lx+11,8);
+    lx+=c.measureText(label).width+16;
+    if(lx>w-4)break;
+  }
+  // series
+  for(const d of ch.defs){
+    const Y=d.axis==='r'?YR:YL;
+    c.strokeStyle=d.color;c.lineWidth=1.6;c.beginPath();
+    let started=false;
+    for(const s of hist){
+      const val=d.k==='dist'?s.dist[d.i]:s[d.k];
+      const x=X(s.t),y=Y(val);
+      if(!started){c.moveTo(x,y);started=true;}else c.lineTo(x,y);
+    }
+    c.stroke();
+  }
+  ch.meta={P,w,h,t0,t1,maxL,maxR,hist};
+}
+function chartHover(ch,e){
+  if(!ch.meta)return;
+  const r=ch.cv.getBoundingClientRect();
+  const mx=e.clientX-r.left,my=e.clientY-r.top;
+  const{P,w,h,t0,t1,hist}=ch.meta;
+  if(mx<P.l||mx>w-P.r||my<P.t||my>h-P.b){ch.tip.style.display='none';return;}
+  const t=t0+(mx-P.l)/(w-P.l-P.r)*(t1-t0);
+  let best=hist[0];
+  for(const s of hist)if(Math.abs(s.t-t)<Math.abs(best.t-t))best=s;
+  let html=`<b>t=${best.t.toFixed(0)}s</b><br>`;
+  for(const d of ch.defs){
+    const val=d.k==='dist'?best.dist[d.i]:best[d.k];
+    html+=`<span style="color:${d.color}">■</span> ${d.k==='dist'?d.name:d.name}: ${val.toFixed(1)}<br>`;
+  }
+  ch.tip.innerHTML=html;
+  ch.tip.style.display='block';
+  const wrap=ch.cv.parentElement.getBoundingClientRect();
+  let tx=e.clientX-wrap.left+12,ty=e.clientY-wrap.top+10;
+  tx=Math.min(tx,wrap.width-150);ty=Math.min(ty,wrap.height-60);
+  ch.tip.style.left=tx+'px';ch.tip.style.top=ty+'px';
+}
+for(const ch of CHARTS){
+  ch.cv.addEventListener('mousemove',e=>chartHover(ch,e));
+  ch.cv.addEventListener('mouseleave',()=>{ch.tip.style.display='none';});
+}
+
+/* ---------- UI ---------- */
+const feedEl=$('#feed');
+function log(msg,cls){
+  const li=document.createElement('li');
+  if(cls)li.className=cls;
+  const mm=String(Math.floor(S.time/60)).padStart(2,'0');
+  const ss=String(Math.floor(S.time%60)).padStart(2,'0');
+  li.innerHTML=`<span class="t">T+${mm}:${ss}</span>${msg}`;
+  feedEl.prepend(li);
+  while(feedEl.children.length>30)feedEl.removeChild(feedEl.lastChild);
+}
+function setMode(m){
+  S.mode=m;
+  document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===m)));
+  const names={fixed:'Fixed',adaptive:'Adaptive AI',manual:'Manual'};
+  const subs={fixed:'30 s static cycle',adaptive:'actuated + preemption',manual:'operator control'};
+  $('#sMode').textContent=names[m];$('#sModeU').textContent=subs[m];
+  for(const b of ['#btnForceEW','#btnForceNS','#btnForceClr'])$(b).disabled=(m!=='manual');
+  $('#insNote').textContent=m==='manual'
+    ?'Manual Override: force phase switches below. Split slider retunes this intersection\u2019s cycle.'
+    :(m==='adaptive'?'Adaptive AI: greens extend with demand and preempt for ambulances. Split slider biases max green.'
+      :'Fixed-Timer: static cycle. Split slider changes the EW green portion (cycle = 2×EW + 6 s amber).');
+  save();
+}
+function syncBridgeBtn(){
+  const b=$('#bridgeBtn');
+  b.textContent='North Bridge: '+(S.bridgeClosed?'CLOSED':'Open');
+  b.setAttribute('aria-pressed',String(S.bridgeClosed));
+  b.classList.toggle('on',S.bridgeClosed);
+}
+function setSpeed(sp){
+  S.speed=sp;
+  document.querySelectorAll('.spd').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.sp===sp)));
+  save();
+}
+function setPaused(p){
+  S.paused=p;
+  const b=$('#btnPause');
+  b.textContent=p?'▶ Resume':'⏸ Pause';
+  b.setAttribute('aria-pressed',String(p));
+}
+function selectInter(i){
+  S.selected=i;
+  $('#insEmpty').style.display=i<0?'block':'none';
+  $('#insBody').classList.toggle('show',i>=0);
+  if(i>=0){
+    const slider=$('#splitSlider');
+    slider.value=S.sig[i].ewG;
+    $('#splitOut').textContent=(+slider.value).toFixed(1)+' s';
+  }
+}
+function updateUI(){
+  const mm=String(Math.floor(S.time/60)).padStart(2,'0');
+  const ss=(S.time%60).toFixed(1).padStart(4,'0');
+  $('#clock').textContent=`T+${mm}:${ss}`;
+  const n=Math.max(1,S.vehs.length);
+  const grid=S.vehs.length?S.gridN/S.vehs.length*100:0;
+  const wait=S.arrivals?S.waitSum/S.arrivals:0;
+  const amb=S.respN?S.respSum/S.respN:0;
+  const last=S.hist.length?S.hist[S.hist.length-1]:null;
+  const thrRate=last?last.thr:0;
+  const score=Math.round(1000*clamp(
+    0.35*clamp(thrRate/130,0,1)+
+    0.25*clamp(1-wait/45,0,1)+
+    0.25*clamp(1-grid/35,0,1)+
+    0.15*(S.respN?clamp(1-amb/120,0,1):0.5),0,1));
+  $('#sThr').textContent=S.arrivals;
+  $('#sThrU').textContent=`veh arrived · ${Math.round(thrRate)}/min`;
+  $('#sWait').textContent=wait.toFixed(1);
+  $('#sGrid').textContent=grid.toFixed(1);
+  $('#sAmb').textContent=S.respN?amb.toFixed(1)+' s':'—';
+  $('#sVeh').textContent=S.vehs.length;
+  $('#sSpdU').textContent=`avg ${(S.sumSp/n*3.6).toFixed(0)} km/h`;
+  $('#sScore').textContent=score;
+  $('#scoreFill').style.width=(score/10)+'%';
+  const banner=$('#ambBanner');
+  if(S.eta!=null){
+    banner.classList.add('show');
+    banner.textContent=`🚑 Ambulance ETA to hospital: ${Math.max(0,S.eta).toFixed(0)} s — signals ${S.mode==='adaptive'?'preempting':'on fixed timer'}`;
+  }else banner.classList.remove('show');
+  const bs=$('#benchState');
+  if(S.bench.on){
+    const nxt=[15,55,95].find((t,i)=>!S.bench.f[i]);
+    bs.textContent=nxt!=null?`benchmark: next crisis t=${nxt}s`:'benchmark: final phase';
+  }else bs.textContent='';
+  // inspector
+  if(S.selected>=0){
+    const i=S.selected,st=S.sig[i];
+    const phName=PHNAME[st.ph];
+    const pill=st.ph===PH.EWG||st.ph===PH.NSG?'pill-g':'pill-a';
+    $('#insPhase').innerHTML=`Intersection <b>I${i}</b> (${XS[i%3]}, ${YS[(i/3)|0]}) — ${DISTRICTS[INTER_DIST[i]]}<br>`+
+      `<span class="phasePill ${pill}">${phName}</span> <span style="color:var(--ink2)">· ${st.t.toFixed(1)} s in phase · queue ${st.qEW+st.qNS}</span>`;
+    $('#qEW').textContent=st.qEW;$('#sqEW').textContent=st.sqEW;
+    $('#qNS').textContent=st.qNS;$('#sqNS').textContent=st.sqNS;
+    $('#sigEW').textContent=st.ph===PH.EWG?'GREEN':(st.ph===PH.EWA?'AMBER':'RED');
+    $('#sigNS').textContent=st.ph===PH.NSG?'GREEN':(st.ph===PH.NSA?'AMBER':'RED');
+  }
+  for(const ch of CHARTS)drawChart(ch);
+}
+/* ---------- events ---------- */
+cv.addEventListener('click',e=>{
+  const p=worldFromEvent(e);
+  let best=-1,bd=1e9;
+  for(let i=0;i<9;i++){
+    const dx=p.x-XS[i%3],dy=p.y-YS[(i/3)|0];
+    const d=dx*dx+dy*dy;
+    if(d<bd){bd=d;best=i;}
+  }
+  selectInter(bd<70*70?best:-1);
+});
+document.querySelectorAll('.spd').forEach(b=>b.addEventListener('click',()=>setSpeed(+b.dataset.sp)));
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+$('#btnPause').addEventListener('click',()=>setPaused(!S.paused));
+$('#btnReset').addEventListener('click',()=>{resetSim();setPaused(false);});
+$('#btnC1').addEventListener('click',crisisRush);
+$('#btnC2').addEventListener('click',crisisBridge);
+$('#btnC3').addEventListener('click',crisisAmb);
+$('#btnBench').addEventListener('click',()=>{
+  if(S.bench.on){S.bench.on=false;log('Benchmark cancelled.','info');}
+  else startBench();
+});
+$('#heatChk').addEventListener('change',e=>{S.heat=e.target.checked;save();});
+$('#bridgeBtn').addEventListener('click',()=>{
+  if(S.bridgeClosed){S.bridgeClosed=false;S.bridgeUntil=0;log('🌉 North Bridge reopened by operator.','info');}
+  else{crisisBridge();}
+  syncBridgeBtn();
+});
+$('#splitSlider').addEventListener('input',e=>{
+  const v=+e.target.value;
+  $('#splitOut').textContent=v.toFixed(1)+' s';
+  if(S.selected>=0)S.sig[S.selected].ewG=v;
+  save();
+});
+$('#btnForceEW').addEventListener('click',()=>{if(S.selected>=0){S.sig[S.selected].target='EW';}});
+$('#btnForceNS').addEventListener('click',()=>{if(S.selected>=0){S.sig[S.selected].target='NS';}});
+$('#btnForceClr').addEventListener('click',()=>{if(S.selected>=0){S.sig[S.selected].target=null;S.sig[S.selected].amb=null;}});
+window.addEventListener('keydown',e=>{
+  const tag=(e.target.tagName||'').toLowerCase();
+  if(tag==='input'||tag==='select'||tag==='textarea')return;
+  if(e.code==='Space'){if(tag==='button')return;e.preventDefault();setPaused(!S.paused);return;}
+  if(e.key==='1')crisisRush();
+  else if(e.key==='2')crisisBridge();
+  else if(e.key==='3')crisisAmb();
+  else if(e.key==='a'||e.key==='A')setMode(S.mode==='adaptive'?'fixed':'adaptive');
+  else if(e.key==='h'||e.key==='H'){$('#heatChk').checked=!$('#heatChk').checked;S.heat=$('#heatChk').checked;save();}
+  else if(e.key==='r'||e.key==='R'){resetSim();}
+  else if(e.key==='Escape')selectInter(-1);
+});
+/* persistence */
+function save(){
+  try{localStorage.setItem('cityflow.v1',JSON.stringify({mode:S.mode,speed:S.speed,heat:S.heat}));}catch(_){}
+}
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem('cityflow.v1')||'{}');
+    if(d.mode)setMode(d.mode);
+    if(d.speed)setSpeed(d.speed);
+    if(typeof d.heat==='boolean'){S.heat=d.heat;$('#heatChk').checked=d.heat;}
+  }catch(_){}
+}
+/* ---------- main loop ---------- */
+let lastTs=0,uiAcc=0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  const rdt=Math.min(0.1,lastTs?(ts-lastTs)/1000:0.016);
+  lastTs=ts;
+  if(!S.paused){
+    S.acc+=rdt*S.speed;
+    let n=0;
+    while(S.acc>=DT&&n<14){step(DT);S.acc-=DT;n++;}
+    if(n>=14)S.acc=0;
+  }
+  render();
+  uiAcc+=rdt;
+  if(uiAcc>0.25){uiAcc=0;updateUI();}
+}
+/* ---------- init ---------- */
+load();
+resetSim(true);
+log('CityFlow online — seed 20261207, fixed-timer baseline. Press A for Adaptive AI, 1/2/3 for crises.','info');
+const ro=new ResizeObserver(()=>resize());
+ro.observe($('#mapwrap'));
+window.addEventListener('resize',resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

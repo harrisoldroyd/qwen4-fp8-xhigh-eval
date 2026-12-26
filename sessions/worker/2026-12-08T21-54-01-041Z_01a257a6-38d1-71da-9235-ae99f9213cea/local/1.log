@@ -1,0 +1,35 @@
+Saved working directory and index state WIP on master: e9ead0f candidate
+ +  where 1 = TenantAuditReport(tenant_id='acme', generated_at='2026-06-01T12:00:00.000000+00:00', order_lines_audited=1, recorded_t...='ord-1', sku='SKU-C1', quantity=8, recorded_total_cents=9, expected_total_cents=8, variance_cents=1, currency='USD')]).variance_cents
+FAILED test/visible/test_visible_audit_regressions.py::test_reconciliation_reads_snapshot_items - assert None == 5
+FAILED test/visible/test_visible_audit_regressions.py::test_dashboard_html_requires_authentication - assert 200 == 401
+ +  where 200 = DashboardResponse(status_code=200, content_type='text/html; charset=utf-8', body=b'<!DOCTYPE html>\n<html lang="en">\n...d><td>yes</td><td>yes</td></tr></tbody></table>\n  </main>\n</body>\n</html>\n', headers={'Cache-Control': 'no-store'}).status_code
+FAILED test/visible/test_visible_audit_regressions.py::test_backorder_plan_uses_fresh_stock_after_external_change - worker.errors.InsufficientStock: insufficient stock for SKU-1: requested 5, available 2
+14 failed, 2 passed in 0.19s
+On branch master
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   test/visible/test_visible_web.py
+	modified:   worker/admin.py
+	modified:   worker/allocation.py
+	modified:   worker/consumer.py
+	modified:   worker/db.py
+	modified:   worker/deadletter.py
+	modified:   worker/dedupe.py
+	modified:   worker/expiry.py
+	modified:   worker/inventory.py
+	modified:   worker/processors/alerting.py
+	modified:   worker/processors/backorder.py
+	modified:   worker/reporting/audit_report.py
+	modified:   worker/reporting/reconciliation.py
+	modified:   worker/snapshots.py
+	modified:   worker/web/dashboard.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.tmp/
+	report.json
+	test/visible/test_visible_audit_regressions.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (e90d5df527db4c0250d41e1ba6abdc992019bc02)

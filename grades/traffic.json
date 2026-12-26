@@ -1,0 +1,73 @@
+{
+  "task": "traffic",
+  "model": "local-hosted/qwen4-35b-a3b-fp8",
+  "thinking": "xhigh",
+  "exit": 0,
+  "wall_s": 3319.5,
+  "grade": {
+    "task": "traffic",
+    "entry": "index.html",
+    "score": 11,
+    "max_score": 11,
+    "pct": 100,
+    "pass": true,
+    "shots_dir": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/traffic/_shots",
+    "checks": [
+      {
+        "id": "loads_cleanly",
+        "pass": true,
+        "detail": "loadMs=2578, entry=index.html"
+      },
+      {
+        "id": "no_overflow_desktop",
+        "pass": true,
+        "detail": "scrollWidth=1440, innerWidth=1440"
+      },
+      {
+        "id": "no_nan_text",
+        "pass": true,
+        "detail": "clean"
+      },
+      {
+        "id": "dominant_visual_canvas",
+        "pass": true,
+        "detail": "maxCanvasRatio=0.646"
+      },
+      {
+        "id": "charts_and_canvas",
+        "pass": true,
+        "detail": "canvases=4, svgs=0"
+      },
+      {
+        "id": "vehicles_animate",
+        "pass": true,
+        "detail": "imgDiff=0.993, textChanged=true"
+      },
+      {
+        "id": "crisis_reacts",
+        "pass": true,
+        "detail": "clicked=\u2460 Rush-Hour Wave, diff=0.9929"
+      },
+      {
+        "id": "controls_and_ai_toggle",
+        "pass": true,
+        "detail": "controls=18, aiBtn=Adaptive Auto-Dispatch AI"
+      },
+      {
+        "id": "smooth_fps",
+        "pass": true,
+        "detail": "{\"frames\":77,\"fps\":51.9,\"maxFrameMs\":50}"
+      },
+      {
+        "id": "no_overflow_768",
+        "pass": true,
+        "detail": "scrollWidth=768, innerWidth=768"
+      },
+      {
+        "id": "zero_console_errors",
+        "pass": true,
+        "detail": "{\"consoleErrors\":[],\"pageErrors\":[]}"
+      }
+    ]
+  }
+}

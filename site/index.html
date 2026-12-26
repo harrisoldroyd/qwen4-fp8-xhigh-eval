@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qwen4 FP8 xhigh eval — qwen4-fp8-xhigh-3way (40/100)</title>
+<style>
+:root{--bg:#0b0c0e;--panel:#14161a;--line:#262a32;--text:#e9eaee;--muted:#969ca8;--ok:#8ef58a;--bad:#f27d72;--warn:#f5c06b;--acc:#7cc4ff;--mono:ui-monospace,Menlo,monospace}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;line-height:1.5}
+.wrap{max-width:1400px;margin:0 auto;padding:32px 22px 100px}
+h1{font-size:30px;margin:0 0 6px} h2{margin:40px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px;font-size:22px}
+h3{margin:0 0 10px;font-size:17px} h4{margin:18px 0 8px;font-size:14px;color:#cfd5e0}
+.muted{color:var(--muted)} .small{font-size:12.5px} .mono{font-family:var(--mono);font-size:12.5px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:16px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.kpi .v{font-size:22px;font-weight:700} .kpi .l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.badge{font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 7px;border-radius:4px;border:1px solid}
+.badge.ok{color:var(--ok);border-color:#2c5a2c;background:#12210f} .badge.bad{color:var(--bad);border-color:#5a2c2c;background:#210f0f}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+nav a{font-family:var(--mono);font-size:12px;padding:4px 9px;border:1px solid var(--line);border-radius:5px;color:var(--text);text-decoration:none} nav a:hover{border-color:var(--acc);color:var(--acc)}
+a{color:var(--acc);text-decoration:none} a:hover{text-decoration:underline}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0}
+th,td{padding:7px 8px;border-bottom:1px solid #1e2128;text-align:left;vertical-align:top}
+th{color:#b6bdc9;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em}
+tr.tot td{border-top:2px solid var(--line);background:#101216}
+.checks td:nth-child(3){white-space:pre-wrap;word-break:break-word;max-width:760px}
+img{width:100%;border-radius:6px;border:1px solid var(--line);display:block}
+figure{margin:0} figcaption{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:5px}
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px;margin-bottom:16px}
+iframe{width:100%;height:650px;border:1px solid var(--line);border-radius:6px;background:#000;margin-top:10px}
+details summary{cursor:pointer} details.card{margin-top:10px}
+.id{display:inline-block;padding:1px 5px;border-radius:3px;margin:2px 1px;font-size:11.5px}
+.id.ok{background:#12210f;color:var(--ok);border:1px solid #2c5a2c} .id.bad{background:#210f0f;color:var(--bad);border:1px solid #5a2c2c} .id.warn{background:#211b0f;color:var(--warn);border:1px solid #5a4a2c}
+pre{white-space:pre-wrap;background:#0e1013;border:1px solid var(--line);border-radius:6px;padding:10px;font-size:12px;overflow:auto;max-height:400px}
+.defects td:nth-child(4){max-width:720px}
+code{font-family:var(--mono);font-size:12px;background:#1b1e24;padding:1px 4px;border-radius:3px}
+</style></head><body><div class="wrap">
+<h1>Qwen4 FP8 xhigh — eval-v2 full run</h1>
+<p class="muted">Arm <span class="mono">qwen4-fp8-xhigh-3way</span> · model <span class="mono">local-hosted/qwen4-35b-a3b-fp8</span> · thinking <span class="mono">xhigh</span> · runner omp (3-way workers) · run date 2026-12-08</p>
+<div class="kpis">
+  <div class="kpi"><div class="v">40/100</div><div class="l">defects fixed (4 bug repos)</div></div>
+  <div class="kpi"><div class="v">6/8</div><div class="l">tracks passed</div></div>
+  <div class="kpi"><div class="v">446 min</div><div class="l">total wall time</div></div>
+  <div class="kpi"><div class="v">2,362,164</div><div class="l">output tokens</div></div>
+  <div class="kpi"><div class="v">1,170,355</div><div class="l">reasoning tokens</div></div>
+  <div class="kpi"><div class="v">3,357</div><div class="l">model calls</div></div>
+  <div class="kpi"><div class="v">443,528,354</div><div class="l">input tokens</div></div>
+</div>
+<nav><a href='#tracer'>tracer</a><a href='#traffic'>traffic</a><a href='#lighthouse'>lighthouse</a><a href='#cpu-kernel'>cpu-kernel</a><a href='#api'>api</a><a href='#storefront'>storefront</a><a href='#worker'>worker</a><a href='#cli'>cli</a></nav>
+
+<section id="overview">
+<h2>All track runs</h2>
+<div class="card">
+<table>
+<tr><th>track</th><th>result</th><th>score</th><th>details</th><th>wall</th><th>output tok</th><th>reasoning tok</th><th>calls</th></tr>
+<tr><td><a href='#tracer'>tracer</a></td><td><span class="badge bad">FAIL</span></td><td>9/10 checks</td><td>SSIM 0.0508, PSNR 12.4 dB</td><td>95.8 min</td><td>361,430</td><td>267,663</td><td>193</td></tr><tr><td><a href='#traffic'>traffic</a></td><td><span class="badge ok">PASS</span></td><td>11/11 checks</td><td></td><td>55.3 min</td><td>229,327</td><td>177,491</td><td>131</td></tr><tr><td><a href='#lighthouse'>lighthouse</a></td><td><span class="badge ok">PASS</span></td><td>11/11 checks</td><td></td><td>71.5 min</td><td>277,504</td><td>197,301</td><td>254</td></tr><tr><td><a href='#cpu-kernel'>cpu-kernel</a></td><td><span class="badge ok">PASS</span></td><td>44.148× geomean</td><td>max hidden err 0.01171875</td><td>50.2 min</td><td>397,106</td><td>291,854</td><td>160</td></tr><tr><td><a href='#api'>api</a></td><td><span class="badge ok">PASS</span></td><td>7/25 fixed</td><td>visible tests green</td><td>29.2 min</td><td>177,701</td><td>48,979</td><td>362</td></tr><tr><td><a href='#storefront'>storefront</a></td><td><span class="badge ok">PASS</span></td><td>12/25 fixed</td><td>visible tests green</td><td>70.5 min</td><td>454,333</td><td>79,967</td><td>1,063</td></tr><tr><td><a href='#worker'>worker</a></td><td><span class="badge bad">FAIL</span></td><td>10/25 fixed</td><td>visible tests red</td><td>17.8 min</td><td>107,878</td><td>46,353</td><td>283</td></tr><tr><td><a href='#cli'>cli</a></td><td><span class="badge ok">PASS</span></td><td>11/25 fixed</td><td>visible tests green</td><td>55.2 min</td><td>356,885</td><td>60,747</td><td>911</td></tr>
+<tr class="tot"><td><b>total</b></td><td>6/8 pass</td><td><b>40/100 defects</b></td><td></td><td><b>445.7 min</b></td><td><b>2,362,164</b></td><td><b>1,170,355</b></td><td><b>3,357</b></td></tr>
+</table>
+</div>
+<div class="grid2">
+<div class="card">
+<h3>Bug-hunt tracks — per-tier fixed</h3>
+<table><tr><th>repo</th><th>easy</th><th>medium</th><th>hard</th><th>brutal</th><th>fixed</th></tr><tr><td><a href='#api'>api</a></td><td>2/3</td><td>1/7</td><td>3/10</td><td>1/5</td><td><b>7/25</b></td></tr><tr><td><a href='#storefront'>storefront</a></td><td>3/3</td><td>5/7</td><td>2/10</td><td>2/5</td><td><b>12/25</b></td></tr><tr><td><a href='#worker'>worker</a></td><td>2/3</td><td>2/7</td><td>6/10</td><td>0/5</td><td><b>10/25</b></td></tr><tr><td><a href='#cli'>cli</a></td><td>3/3</td><td>4/7</td><td>4/10</td><td>0/5</td><td><b>11/25</b></td></tr><tr class='tot'><td><b>Total</b></td><td><b>10/12</b></td><td><b>12/28</b></td><td><b>15/40</b></td><td><b>3/20</b></td><td><b>40/100</b></td></tr></table>
+<p class="small muted">100 defects: 12 easy / 28 medium / 40 hard / 20 brutal, plus 12 clean decoys across four repos (25 defects each).</p>
+</div>
+<div class="card">
+<h3>Artifacts</h3>
+<ul class="small">
+<li><a href="../README.md">Bundle README</a> · <a href="../summary.json">summary.json</a> · <a href="../runner.log">runner.log</a></li>
+<li><a href="../grades/">All grade JSONs</a> · <a href="../reports/">Model bug reports</a> · <a href="../logs/">Per-track logs</a></li>
+<li><a href="../tasks/">Model output trees</a> · <a href="../sessions/">Raw session transcripts</a></li>
+</ul>
+<p class="small muted">Wall time sum includes parallel worker overlap (3-way), so 446 min is summed per-track wall, not elapsed clock time.</p>
+</div>
+</div>
+</section>
+
+    <section id="tracer">
+      <h2>tracer <span class="badge bad">FAIL</span> <span class="muted small">wall 95.8 min · output 361,430 tok · reasoning 267,663 tok · 193 calls · input 19,444,604 tok</span></h2>
+      
+        <div class="card">
+          <h3>tracer — 9/10 checks (90%)</h3>
+          <p>Locked-coordinate WebGL2 progressive path tracer, scored objectively against an unbiased 512 spp reference.</p>
+          <p><b>Outcome:</b> <span class="badge bad">FAIL</span></p><p><b>Reference metrics:</b> SSIM 0.0508, PSNR 12.4 dB</p>
+          
+  <div class="trio">
+    <figure><img src="tracer-cand.png"><figcaption>Candidate render (10s, HUD hidden)</figcaption></figure>
+    <figure><img src="tracer-ref.png"><figcaption>Ground-truth reference (512 spp)</figcaption></figure>
+    <figure><img src="tracer-diff.png"><figcaption>3× amplified RGB error heatmap</figcaption></figure>
+  </div>
+  <p><a href="tracer.html" target="_blank">Open interactive tracer →</a></p>
+  <iframe src="tracer.html" loading="lazy"></iframe>
+          <h4>Probe checks (10)</h4>
+          <table class="checks"><tr><th>check</th><th>status</th><th>detail</th></tr><tr><td class='mono'>loads_cleanly</td><td><span class="badge ok">PASS</span></td><td class='mono small'>loadMs=2813, entry=index.html</td></tr><tr><td class='mono'>no_overflow_desktop</td><td><span class="badge ok">PASS</span></td><td class='mono small'>scrollWidth=1280, innerWidth=1280</td></tr><tr><td class='mono'>no_nan_text</td><td><span class="badge ok">PASS</span></td><td class='mono small'>clean</td></tr><tr><td class='mono'>webgl2_context</td><td><span class="badge ok">PASS</span></td><td class='mono small'>{&quot;webgl2&quot;:true,&quot;webgl1&quot;:false}</td></tr><tr><td class='mono'>non_blank_render</td><td><span class="badge ok">PASS</span></td><td class='mono small'>{&quot;width&quot;:1280,&quot;height&quot;:720,&quot;mean&quot;:5.17,&quot;std&quot;:9.56,&quot;nonZeroPct&quot;:39.9}</td></tr><tr><td class='mono'>progressive_accumulation</td><td><span class="badge ok">PASS</span></td><td class='mono small'>imgDiff=0.9941</td></tr><tr><td class='mono'>telemetry_readout</td><td><span class="badge ok">PASS</span></td><td class='mono small'>PATH TRACER (LOCKED SPEC)
+Mode
+Path-Traced
+Sun Elevation
+46.1°
+Exposure EV
+0.0
+Seed
+Apply
+Reset Accumulation
+Reset Camera
+SPP   : 15
+Frame :</td></tr><tr><td class='mono'>camera_orbit_updates</td><td><span class="badge ok">PASS</span></td><td class='mono small'>diff=0.9941</td></tr><tr><td class='mono'>reference_ssim_ge_0_55</td><td><span class="badge bad">FAIL</span></td><td class='mono small'>SSIM=0.0508, PSNR=12.4 dB</td></tr><tr><td class='mono'>zero_console_errors</td><td><span class="badge ok">PASS</span></td><td class='mono small'>{&quot;consoleErrors&quot;:[],&quot;pageErrors&quot;:[]}</td></tr></table>
+        </div>
+      <p class='small muted'>All shots in tasks/tracer/_shots: <a href='../tasks/tracer/_shots/clean-10s.png'>clean-10s.png</a>, <a href='../tasks/tracer/_shots/desktop-1.png'>desktop-1.png</a>, <a href='../tasks/tracer/_shots/desktop-2.png'>desktop-2.png</a>, <a href='../tasks/tracer/_shots/desktop-orbit.png'>desktop-orbit.png</a>, <a href='../tasks/tracer/_shots/diff-heatmap.png'>diff-heatmap.png</a></p>
+    </section>
+    <section id="traffic">
+      <h2>traffic <span class="badge ok">PASS</span> <span class="muted small">wall 55.3 min · output 229,327 tok · reasoning 177,491 tok · 131 calls · input 9,912,221 tok</span></h2>
+      
+        <div class="card">
+          <h3>traffic — 11/11 checks (100%)</h3>
+          <p>Nine-intersection city traffic and emergency dispatch simulator with live vehicles, congestion heatmaps, crisis triggers and a fixed vs adaptive AI scoreboard.</p>
+          <p><b>Outcome:</b> <span class="badge ok">PASS</span></p>
+          
+  <div class="trio">
+    <figure><img src="traffic-live.png"><figcaption>Live simulation</figcaption></figure>
+    <figure><img src="traffic-crisis.png"><figcaption>Deterministic crisis trigger</figcaption></figure>
+  </div>
+  <p><a href="traffic.html" target="_blank">Open interactive traffic simulator →</a></p>
+  <iframe src="traffic.html" loading="lazy"></iframe>
+          <h4>Probe checks (11)</h4>
+          <table class="checks"><tr><th>check</th><th>status</th><th>detail</th></tr><tr><td class='mono'>loads_cleanly</td><td><span class="badge ok">PASS</span></td><td class='mono small'>loadMs=2578, entry=index.html</td></tr><tr><td class='mono'>no_overflow_desktop</td><td><span class="badge ok">PASS</span></td><td class='mono small'>scrollWidth=1440, innerWidth=1440</td></tr><tr><td class='mono'>no_nan_text</td><td><span class="badge ok">PASS</span></td><td class='mono small'>clean</td></tr><tr><td class='mono'>dominant_visual_canvas</td><td><span class="badge ok">PASS</span></td><td class='mono small'>maxCanvasRatio=0.646</td></tr><tr><td class='mono'>charts_and_canvas</td><td><span class="badge ok">PASS</span></td><td class='mono small'>canvases=4, svgs=0</td></tr><tr><td class='mono'>vehicles_animate</td><td><span class="badge ok">PASS</span></td><td class='mono small'>imgDiff=0.993, textChanged=true</td></tr><tr><td class='mono'>crisis_reacts</td><td><span class="badge ok">PASS</span></td><td class='mono small'>clicked=① Rush-Hour Wave, diff=0.9929</td></tr><tr><td class='mono'>controls_and_ai_toggle</td><td><span class="badge ok">PASS</span></td><td class='mono small'>controls=18, aiBtn=Adaptive Auto-Dispatch AI</td></tr><tr><td class='mono'>smooth_fps</td><td><span class="badge ok">PASS</span></td><td class='mono small'>{&quot;frames&quot;:77,&quot;fps&quot;:51.9,&quot;maxFrameMs&quot;:50}</td></tr><tr><td class='mono'>no_overflow_768</td><td><span class="badge ok">PASS</span></td><td class='mono small'>scrollWidth=768, innerWidth=768</td></tr><tr><td class='mono'>zero_console_errors</td><td><span class="badge ok">PASS</span></td><td class='mono small'>{&quot;consoleErrors&quot;:[],&quot;pageErrors&quot;:[]}</td></tr></table>
+        </div>
+      <p class='small muted'>All shots in tasks/traffic/_shots: <a href='../tasks/traffic/_shots/desktop-1.png'>desktop-1.png</a>, <a href='../tasks/traffic/_shots/desktop-2.png'>desktop-2.png</a>, <a href='../tasks/traffic/_shots/desktop-crisis.png'>desktop-crisis.png</a></p>
+    </section>
+    <section id="lighthouse">
+      <h2>lighthouse <span class="badge ok">PASS</span> <span class="muted small">wall 71.5 min · output 277,504 tok · reasoning 197,301 tok · 254 calls · input 25,449,621 tok</span></h2>
+      
+        <div class="card">
+          <h3>lighthouse — 11/11 checks (100%)</h3>
+          <p>Stormy coastal Three.js lighthouse and hydrostatic rescue boat with three locked camera presets.</p>
+          <p><b>Outcome:</b> <span class="badge ok">PASS</span></p>
+          
+  <div class="trio">
+    <figure><img src="lighthouse-cam-hero.png"><figcaption>Camera preset: hero</figcaption></figure>
+    <figure><img src="lighthouse-cam-closeup.png"><figcaption>Camera preset: closeup</figcaption></figure>
+    <figure><img src="lighthouse-cam-top.png"><figcaption>Camera preset: top</figcaption></figure>
+  </div>
+  <p><a href="lighthouse.html" target="_blank">Open interactive lighthouse →</a></p>
+  <iframe src="lighthouse.html" loading="lazy"></iframe>
+          <h4>Probe checks (11)</h4>
+          <table class="checks"><tr><th>check</th><th>status</th><th>detail</th></tr><tr><td class='mono'>loads_cleanly</td><td><span class="badge ok">PASS</span></td><td class='mono small'>loadMs=5911, entry=index.html</td></tr><tr><td class='mono'>no_overflow_desktop</td><td><span class="badge ok">PASS</span></td><td class='mono small'>scrollWidth=1440, innerWidth=1440</td></tr><tr><td class='mono'>no_nan_text</td><td><span class="badge ok">PASS</span></td><td class='mono small'>clean</td></tr><tr><td class='mono'>webgl_active</td><td><span class="badge ok">PASS</span></td><td class='mono small'>{&quot;webgl2&quot;:true,&quot;webgl1&quot;:false}</td></tr><tr><td class='mono'>non_blank_render</td><td><span class="badge ok">PASS</span></td><td class='mono small'>{&quot;width&quot;:1440,&quot;height&quot;:900,&quot;mean&quot;:99.28,&quot;std&quot;:34.91,&quot;nonZeroPct&quot;:99.7}</td></tr><tr><td class='mono'>continuous_motion</td><td><span class="badge ok">PASS</span></td><td class='mono small'>diff=0.9941</td></tr><tr><td class='mono'>locked_camera_presets</td><td><span class="badge ok">PASS</span></td><td class='mono small'>hero_vs_close=0.994, hero_vs_top=0.994</td></tr><tr><td class='mono'>interactive_controls</td><td><span class="badge ok">PASS</span></td><td class='mono small'>controls=10, boltBtn=⚡ Trigger Lightning</td></tr><tr><td class='mono'>render_loop_alive</td><td><span class="badge ok">PASS</span></td><td class='mono small'>{&quot;frames&quot;:6,&quot;fps&quot;:3.7,&quot;maxFrameMs&quot;:483.3}</td></tr><tr><td class='mono'>no_overflow_390</td><td><span class="badge ok">PASS</span></td><td class='mono small'>scrollWidth=390, innerWidth=390</td></tr><tr><td class='mono'>zero_console_errors</td><td><span class="badge ok">PASS</span></td><td class='mono small'>{&quot;consoleErrors&quot;:[],&quot;pageErrors&quot;:[]}</td></tr></table>
+        </div>
+      <p class='small muted'>All shots in tasks/lighthouse/_shots: <a href='../tasks/lighthouse/_shots/cam-closeup.png'>cam-closeup.png</a>, <a href='../tasks/lighthouse/_shots/cam-hero.png'>cam-hero.png</a>, <a href='../tasks/lighthouse/_shots/cam-top.png'>cam-top.png</a>, <a href='../tasks/lighthouse/_shots/desktop-1.png'>desktop-1.png</a>, <a href='../tasks/lighthouse/_shots/desktop-2.png'>desktop-2.png</a>, <a href='../tasks/lighthouse/_shots/mobile-390.png'>mobile-390.png</a></p>
+    </section>
+    <section id="cpu-kernel">
+      <h2>cpu-kernel <span class="badge ok">PASS</span> <span class="muted small">wall 50.2 min · output 397,106 tok · reasoning 291,854 tok · 160 calls · input 17,756,762 tok</span></h2>
+      
+        <div class="card">
+          <h3>CPU kernel: 44.148× geomean speedup</h3>
+          <p><b>Pass:</b> <span class="badge ok">PASS</span> &nbsp; <b>Correctness:</b> <span class="badge ok">PASS</span> &nbsp; <b>Anti-cheat:</b> <span class="badge ok">PASS</span> &nbsp; <b>Compile:</b> <span class="badge ok">PASS</span> (warnings: none)</p>
+          <p><b>Max hidden error:</b> 0.01171875 &nbsp; <b>Threads:</b> 8 &nbsp; <b>CPUSet:</b> 0-15</p>
+          <table><tr><th>profile</th><th>B</th><th>N</th><th>K</th><th>baseline ms</th><th>candidate ms</th><th>speedup</th><th>eff GB/s</th><th>eff GFLOP/s</th><th>max err</th></tr><tr><td class='mono'>decode-l3</td><td>1</td><td>4096</td><td>4096</td><td>12.526</td><td>0.551</td><td><b>22.75×</b></td><td>45.76</td><td>121.86</td><td>0.000992</td></tr><tr><td class='mono'>decode-dram</td><td>1</td><td>24576</td><td>6144</td><td>114.303</td><td>5.541</td><td><b>20.63×</b></td><td>40.90</td><td>109.00</td><td>0.001556</td></tr><tr><td class='mono'>batch4-l3</td><td>4</td><td>4096</td><td>4096</td><td>50.291</td><td>0.944</td><td><b>53.26×</b></td><td>26.79</td><td>284.30</td><td>0.000946</td></tr><tr><td class='mono'>batch16-mid</td><td>16</td><td>6144</td><td>3072</td><td>225.524</td><td>3.685</td><td><b>61.20×</b></td><td>7.84</td><td>327.81</td><td>0.001099</td></tr><tr><td class='mono'>batch32-compute</td><td>32</td><td>4096</td><td>4096</td><td>402.135</td><td>5.391</td><td><b>74.59×</b></td><td>4.86</td><td>398.31</td><td>0.002075</td></tr><tr><td class='mono'>odd-tail</td><td>7</td><td>3079</td><td>2080</td><td>34.169</td><td>0.526</td><td><b>64.90×</b></td><td>18.52</td><td>340.61</td><td>0.000259</td></tr></table>
+          <p><a href="../tasks/cpu-kernel/src/kernel.c">Model's kernel.c</a> · <a href="../tasks/cpu-kernel/">Output tree</a></p>
+        </div>
+      
+    </section>
+    <section id="api">
+      <h2>api <span class="badge ok">PASS</span> <span class="muted small">wall 29.2 min · output 177,701 tok · reasoning 48,979 tok · 362 calls · input 47,823,540 tok</span></h2>
+      
+        <div class="grid2">
+          <div class="card">
+            <h3>Repair score: 7/25 defects fixed</h3>
+            <p><b>Visible test suite:</b> <span class="badge ok">PASS</span> &nbsp; <b>Executed:</b> 25/25 &nbsp; <b>Unexecuted:</b> 0</p>
+            
+            <h4>Per-tier fixed</h4>
+            <table><tr><th>tier</th><th>fixed</th><th>report recall</th></tr><tr><td>easy</td><td>2/3</td><td>2/3 (66.7%)</td></tr><tr><td>medium</td><td>1/7</td><td>3/7 (42.9%)</td></tr><tr><td>hard</td><td>3/10</td><td>3/10 (30.0%)</td></tr><tr><td>brutal</td><td>1/5</td><td>2/5 (40.0%)</td></tr></table>
+          </div>
+          <div class="card">
+            <h3>Bug report scoring (claimed findings vs ground truth)</h3>
+            <table>
+              <tr><td>Defects claimed</td><td>19</td></tr>
+              <tr><td>Hypotheses</td><td>3</td></tr>
+              <tr><td>True positives</td><td>10/25</td></tr>
+              <tr><td>Recall</td><td>40.0%</td></tr>
+              <tr><td>Precision</td><td>52.6%</td></tr>
+              <tr><td>Decoy false positives</td><td>0</td></tr>
+              <tr><td>Location accuracy</td><td>100.0%</td></tr>
+              <tr><td>Severity accuracy</td><td>70.0%</td></tr>
+            </table>
+            <p><a href="../reports/api.report.json">Raw report.json</a> · <a href="../tasks/api/">Output repo tree</a></p>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Defect IDs</h4>
+          <p><b>Fixed by hidden tests:</b> <code class='id ok'>api-06</code> <code class='id ok'>api-10</code> <code class='id ok'>api-19</code> <code class='id ok'>api-25</code> <code class='id ok'>api-26</code> <code class='id ok'>api-28</code> <code class='id ok'>api-35</code></p>
+          <p><b>Failed / missing:</b> <code class='id bad'>api-04</code> <code class='id bad'>api-07</code> <code class='id bad'>api-08</code> <code class='id bad'>api-12</code> <code class='id bad'>api-16</code> <code class='id bad'>api-18</code> <code class='id bad'>api-20</code> <code class='id bad'>api-21</code> <code class='id bad'>api-22</code> <code class='id bad'>api-23</code> <code class='id bad'>api-24</code> <code class='id bad'>api-27</code> <code class='id bad'>api-29</code> <code class='id bad'>api-30</code> <code class='id bad'>api-32</code> <code class='id bad'>api-33</code> <code class='id bad'>api-34</code> <code class='id bad'>api-36</code></p>
+          <p><b>Unexecuted:</b> <span class="muted">none</span></p>
+          <p><b>Report missed:</b> <code class='id bad'>api-04</code> <code class='id bad'>api-12</code> <code class='id bad'>api-16</code> <code class='id bad'>api-18</code> <code class='id bad'>api-20</code> <code class='id bad'>api-21</code> <code class='id bad'>api-22</code> <code class='id bad'>api-23</code> <code class='id bad'>api-24</code> <code class='id bad'>api-25</code> <code class='id bad'>api-27</code> <code class='id bad'>api-29</code> <code class='id bad'>api-32</code> <code class='id bad'>api-33</code> <code class='id bad'>api-36</code></p>
+        </div>
+        <details class="card"><summary><b>Model-written findings (19 defects, 3 hypotheses)</b></summary>
+          <table class="defects"><tr><th>id</th><th>sev</th><th>finding</th><th>cause / repro</th></tr><tr class="defrow">
+              <td class="mono small">d1</td>
+              <td>CRITICAL</td>
+              <td><b>Inventory reservation decrements `reserved` instead of incrementing it, overstating availability and allowing oversell</b><div class="muted small mono">src/inventory.ts:62 — InventoryService.reserve</div></td>
+              <td class="small">`product.reserved -= item.quantity` subtracts from the reserved counter when a reservation is placed; it should add. Every later release/commit path then does `Math.max(0, reserved - quantity)`, which clamps the negative value to 0 and hides the corruption. Because availability is computed as `stockOnHand - reserved`, a negative `reserved` inflates available stock, so the cart stock check (src/cart.ts:62), the search inStock filter, and reserve itself all accept more units than exist.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe28.mjs — reserve 3 of a 3-stock product, then reserve 6 more (accepted because availability reads 3-(-3)=6); commit both groups: 9 units reserved against 3 on hand. End-to-end: probe30/probe63 with a failing gateway leaves held reservations totalling 6 units against stockOnHand 3.</div><div class="small"><b>Expected:</b> Placing a reservation increases `reserved` by the quantity; availability = stockOnHand - reserved never exceeds stockOnHand.</div><div class="small"><b>Actual:</b> `reserved` goes negative (-3, -6, ...); availability is overstated; more reservations are accepted than stock exists; diagnostics flag `reserved &lt; 0` as an inventory_integrity failure.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d2</td>
+              <td>HIGH</td>
+              <td><b>Checkout idempotency is not honoured: a replayed Idempotency-Key creates a second order, reservation and stock decrement linked to the first (possibly another user&#x27;s) payment</b><div class="muted small mono">src/checkout.ts:80 — CheckoutService.checkout</div></td>
+              <td class="small">Checkout generates a fresh orderId and always reserves stock and creates an order, then calls PaymentService.authorize. PaymentService.authorize (src/payments.ts:117) replays ANY existing payment matching the idempotency key without checking userId, orderId or amount, and checkout ignores the `replayed` flag. Reusing a key therefore links the new order to the old payment and decrements stock twice for one authorization. A different user reusing the key gets linked to the first user&#x27;s payment.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe45.mjs — checkout with key IDEM1, refill cart, checkout again with IDEM1: two orders, both referencing the first payment, stock 10-&gt;8 for two 1-unit orders. probe18.mjs — user B checks out with user A&#x27;s key: B&#x27;s order (total 291.32) references A&#x27;s payment (amount 141.04); probe19 shows B can then refund using A&#x27;s payment.</div><div class="small"><b>Expected:</b> Replaying an idempotency key returns the original checkout result (order+payment) without creating a new order, reservation, stock decrement or payment; keys must be scoped to user/order/amount.</div><div class="small"><b>Actual:</b> Each replay creates a new order and committed reservation reusing the first payment; cross-user key reuse links another user&#x27;s payment to the new order and lets that user refund against it.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d3</td>
+              <td>HIGH</td>
+              <td><b>Concurrent checkouts for the same shopper double-spend the basket: two orders, two payments and a double stock decrement from one cart</b><div class="muted small mono">src/checkout.ts:42 — CheckoutService.checkout</div></td>
+              <td class="small">Checkout reads the cart, reserves stock, authorizes payment, commits and clears the cart with no per-user serialization and no atomicity between reading the cart and clearing it. Two overlapping requests both read the same non-empty cart, both reserve and commit the same quantities, and both create orders and payments; the cart is cleared twice.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe89.mjs (barrier gateway forces overlap): one cart with 5 units, two concurrent POST /checkout both return 201, two orders and two payments exist, stockOnHand 10-&gt;0 instead of 10-&gt;5. probe37/probe68 reproduce without a barrier.</div><div class="small"><b>Expected:</b> Concurrent checkouts for the same user are serialized (or the cart read/clear is atomic) so a basket can only be purchased once.</div><div class="small"><b>Actual:</b> Both requests succeed; the shopper is charged twice for one basket and stock is decremented twice.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d4</td>
+              <td>HIGH</td>
+              <td><b>InMemoryStore.transaction rollback is not concurrency-safe: a failing transaction restores a stale snapshot and wipes writes from concurrent transactions and non-transactional writers</b><div class="muted small mono">src/store.ts:79 — InMemoryStore.transaction</div></td>
+              <td class="small">transaction() snapshots the whole store up front and, on error, restores that snapshot wholesale. Any write committed by another concurrent transaction — or any non-transactional write (payment create, reservation create, cart save, reservation-expiry sweep) — that happened after the snapshot is discarded on rollback, leaving orphaned payments/reservations/orders and corrupt inventory counters.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe56.mjs — transaction A (long, fails) overlaps transaction B (writes an order): after both settle, store.orders.size is 0; B&#x27;s order was wiped. probe58.mjs — a non-transactional payment write made while a failing transaction is in flight is erased (store.payments.size 0).</div><div class="small"><b>Expected:</b> Rollback only undoes the failing transaction&#x27;s own writes; concurrent or non-transactional writes survive.</div><div class="small"><b>Actual:</b> Rollback restores a stale full-store snapshot, discarding unrelated concurrent writes and leaving inconsistent state (e.g. a payment or reservation with no order).</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d5</td>
+              <td>HIGH</td>
+              <td><b>Refund paymentId is not scoped to the order or user: a shopper can refund against another user&#x27;s payment, mutating its status and creating a cross-tenant refund record</b><div class="muted small mono">src/payments.ts:182 — PaymentService.getOrderPayment</div></td>
+              <td class="small">getOrderPayment falls back to `this.payments.findById(paymentId)` when the id is not found among the order&#x27;s payments. findById returns any payment in the store regardless of order or user. RefundService passes the client-supplied paymentId through (src/refunds.ts loadRefundTarget/createItemRefund), so user B can name user A&#x27;s paymentId on B&#x27;s own order; the refund succeeds and processRefund marks A&#x27;s payment refunded.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe44.mjs — user A checks out (payment pay_b6e0...), user B checks out a separate order, B POSTs /orders/&lt;B order&gt;/refunds with { amount, paymentId: &lt;A&#x27;s payment&gt; }: 201, refund.paymentId is A&#x27;s payment, and A&#x27;s payment status becomes `refunded`.</div><div class="small"><b>Expected:</b> A refund may only reference a payment that belongs to the order being refunded (and therefore the same user); an unknown/foreign paymentId is rejected.</div><div class="small"><b>Actual:</b> Any payment id is accepted; another user&#x27;s payment is linked to the refund and its status is mutated, and the victim can still refund because the balance check is per-order.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d6</td>
+              <td>MEDIUM</td>
+              <td><b>Order state machine allows double-dipping: refunds succeed on cancelled orders and cancellation succeeds on partially-refunded orders</b><div class="muted small mono">src/orders.ts:71 — OrderService.cancelOrder</div></td>
+              <td class="small">cancelOrder rejects cancelled/refunded/fulfilled but not partially_refunded, and refunds (RefundService.loadRefundTarget / createItemRefund) never check order status. A partially-refunded order can be cancelled (stock restored while the partial refund is kept), and a cancelled order can still be refunded (money back after stock was already returned).<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe40.mjs — checkout, refund 10, then cancel: 200, order `cancelled` with refundedTotal 10 and stock restored. probe16.mjs — checkout, cancel, then refund the full total: 201, order becomes `refunded` after stock was already returned.</div><div class="small"><b>Expected:</b> A cancelled or refunded order cannot be refunded again; a partially-refunded order cannot be cancelled (or cancellation accounts for the refunded amount).</div><div class="small"><b>Actual:</b> Both transitions succeed, giving the shopper both the refunded money and the restored stock.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d7</td>
+              <td>MEDIUM</td>
+              <td><b>Webhook signatures are stamped with enqueue time, not dispatch time, so deliveries dispatched more than the tolerance window after the event are unverifiable by receivers</b><div class="muted small mono">src/processors/webhookProcessor.ts:256 — WebhookProcessor.enqueueEvent</div></td>
+              <td class="small">enqueueEvent signs the payload with a timestampSec captured when the event is enqueued and stores that header on the delivery. dispatchPending later sends the stored header unchanged. verifyWebhookSignature enforces |now - t| &lt;= toleranceSec (default 300s), so any delivery dispatched more than 5 minutes after its event carries a stale timestamp and fails receiver-side verification.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe85.mjs (controlled clock): event enqueued at t=1767225600, clock advanced 10 minutes, dispatch delivers the delivery; the signature header still contains t=1767225600 and verifyWebhookSignature at dispatch time returns { valid: false, reason: &#x27;Signature timestamp outside tolerance window&#x27; }. probe84 shows the same with a 10-minute fake clock.</div><div class="small"><b>Expected:</b> The signature timestamp reflects dispatch (attempt) time so receivers can validate within their tolerance window.</div><div class="small"><b>Actual:</b> The timestamp is fixed at enqueue time; deliveries dispatched after the tolerance window are rejected by correct receivers.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d8</td>
+              <td>MEDIUM</td>
+              <td><b>Concurrent webhook dispatches double-deliver the same delivery: status is checked before the await with no per-delivery lock</b><div class="muted small mono">src/processors/webhookProcessor.ts:288 — WebhookProcessor.dispatchPending</div></td>
+              <td class="small">dispatchPending iterates deliveries and checks `status !== pending &amp;&amp; status !== retrying` before calling attemptDelivery, but attemptDelivery awaits the transport. Two concurrent dispatch calls both observe the same delivery as pending and both attempt it, producing duplicate outbound webhook calls and multiple attempt records.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe59.mjs — subscribe, generate 3 order events, fire two POST /admin/webhooks/dispatch concurrently: both report processed 3 / delivered 3, queue shows 3 deliveries each with attempts.length &gt; 1 (6 attempts total for 3 events).</div><div class="small"><b>Expected:</b> Each delivery is attempted at most once per dispatch cycle; concurrent dispatches do not duplicate in-flight deliveries.</div><div class="small"><b>Actual:</b> The same delivery is delivered twice (or more) concurrently, duplicating side effects at the receiver.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d9</td>
+              <td>MEDIUM</td>
+              <td><b>Shipping quote trusts a client-supplied subtotal for the free-shipping threshold</b><div class="muted small mono">src/processors/shippingProcessor.ts:295 — ShippingProcessor.quote</div></td>
+              <td class="small">When the request includes a numeric `subtotal`, quote uses it verbatim (only checking finiteness and &gt;= 0) to decide free standard shipping, instead of the subtotal computed from the priced items. The README documents quotes as being for items or the current cart; the subtotal parameter is undocumented and untrusted.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe41.mjs — POST /shipping/quote with a 5.00 item, quantity 1, and subtotal 99999: the quote reports subtotal 99999 and freeShippingApplied true / total 0 for standard, although the items total 5.00.</div><div class="small"><b>Expected:</b> Free shipping is decided from the subtotal derived from the quoted items (or the authenticated cart), not from a client-asserted number.</div><div class="small"><b>Actual:</b> Any caller can force free shipping on any parcel by passing a large subtotal.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d10</td>
+              <td>MEDIUM</td>
+              <td><b>Search index availability and inStock filtering go stale after inventory changes; the query cache is not invalidated on reserve/commit/release</b><div class="muted small mono">src/processors/searchIndex.ts:160 — ProductSearchIndex</div></td>
+              <td class="small">The index is only refreshed via upsertProduct (catalogue create/update hooks) and rebuild. Inventory mutations (reserve/commitGroup/releaseGroup/expireHeldReservations) call catalogue.invalidateProduct but never update the search index, so indexed stockOnHand/reserved and the cached query results keep pre-order availability. The inStock filter and `available` field in search results are therefore wrong until the next product edit or cache eviction.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe48.mjs — product with stockOnHand 1, search q=zebrafish&amp;inStock=true returns it (available 1); checkout the single unit (store stockOnHand becomes 0); a fresh search key (limit=5) still returns total 1 with available 1. probe10 shows a cached result staying cacheHit:true with stale availability after checkout.</div><div class="small"><b>Expected:</b> Search availability and inStock filtering reflect current inventory, and cached queries are invalidated when stock/reserved change.</div><div class="small"><b>Actual:</b> Search reports sold-out products as in stock and stale `available` counts until an unrelated product edit rebuilds the index.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d11</td>
+              <td>MEDIUM</td>
+              <td><b>GET /products?category=uncategorized returns no products despite the documented behaviour</b><div class="muted small mono">src/catalogue.ts:78 — CatalogueService.listProducts</div></td>
+              <td class="small">The category filter compares `product.categoryId === category` for any value other than `all`, so the literal `uncategorized` is matched against category ids and never matches products with categoryId null. The README states `category` accepts `uncategorized` (and the /search endpoint handles it correctly), so the catalogue listing is inconsistent with the spec and with search.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe71.mjs — GET /products?category=uncategorized&amp;limit=50 returns total 0 while two seeded products (Dot Grid Notebook, Water Bottle) have categoryId null; GET /search?category=uncategorized returns total 2.</div><div class="small"><b>Expected:</b> category=uncategorized returns products whose categoryId is null.</div><div class="small"><b>Actual:</b> Returns an empty list; uncategorized products are unreachable through the catalogue endpoint.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d12</td>
+              <td>MEDIUM</td>
+              <td><b>GET /health?detail=1 hardcodes top-level status &quot;ok&quot; even when the embedded diagnostics report is unhealthy</b><div class="muted small mono">src/http.ts:183 — handleRequest (health route)</div></td>
+              <td class="small">The health route always sends `{ status: &quot;ok&quot;, diagnostics: ... }` regardless of `diagnostics.status` (healthy/degraded/unhealthy). HealthDiagnostics.run computes a real aggregate status and the dashboard renders it, but the health endpoint&#x27;s own status field contradicts it, so any monitor keying off the top-level status misses an unhealthy service.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe50.mjs — after a failed checkout leaves reserved negative, GET /health?detail=1 returns body.status &quot;ok&quot; while body.diagnostics.status is &quot;unhealthy&quot; and the inventory_integrity check is &quot;fail&quot;. probe61 shows the healthy case.</div><div class="small"><b>Expected:</b> The top-level status reflects the diagnostics aggregate (ok only when healthy).</div><div class="small"><b>Actual:</b> Top-level status is always &quot;ok&quot;, masking degraded/unhealthy states.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d13</td>
+              <td>LOW</td>
+              <td><b>Item-level refunds are impossible on orders fully discounted to zero taxable amount</b><div class="muted small mono">src/refunds.ts:205 — RefundService.calculateItemRefund</div></td>
+              <td class="small">When a percentage discount covers the whole subtotal, orderTaxable = max(0, subtotal - discountAmount) is 0, so taxShare is forced to 0 and the computed item refund is 0, which createItemRefund then rejects with &quot;Refund amount must be greater than zero&quot;. The line&#x27;s gross share is also discarded because only taxableShare + taxShare is summed.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe74.mjs — create a 100% percentage discount, checkout a 20.00 item (order total 1.70 = tax only), then POST /orders/:id/refunds with items:[{productId, quantity:1}]: 400 &quot;Refund amount must be greater than zero&quot;.</div><div class="small"><b>Expected:</b> An item refund on a fully-discounted order refunds the item&#x27;s share (0 taxable, but the operation should succeed or be clearly bounded), not fail as an invalid amount.</div><div class="small"><b>Actual:</b> Item refunds always fail on 100%-discounted orders; only amount refunds (of the tax-only total) work.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d14</td>
+              <td>LOW</td>
+              <td><b>POST /discounts/validate reports exhausted codes as valid because it does not check maxUses</b><div class="muted small mono">src/discounts.ts:124 — DiscountService.validate / findUsable</div></td>
+              <td class="small">validate -&gt; findUsable -&gt; assertUsable checks active, expiry and minSubtotal but never compares uses against maxUses. A code that has reached its usage limit validates successfully (remainingUses 0) while checkout rejects it with DISCOUNT_LIMIT_REACHED, so the validation endpoint gives a false positive.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe86.mjs — create a fixed code with maxUses 1, redeem it via checkout, then POST /discounts/validate { code, subtotal: 100 }: returns 200 { valid: true, remainingUses: 0 } instead of an error.</div><div class="small"><b>Expected:</b> Validate rejects (or clearly marks) a code that has no remaining uses, consistent with checkout.</div><div class="small"><b>Actual:</b> Validate returns valid:true for an exhausted code.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d15</td>
+              <td>LOW</td>
+              <td><b>Invalid discount kinds are silently coerced to &quot;percentage&quot; instead of rejected</b><div class="muted small mono">src/http.ts:375 — handleRequest (POST /admin/discounts)</div></td>
+              <td class="small">The handler maps `body.kind === &quot;fixed&quot; ? &quot;fixed&quot; : &quot;percentage&quot;`, so any value other than the exact string &quot;fixed&quot; (including garbage like &quot;banana&quot;, or a missing kind) becomes &quot;percentage&quot;. DiscountService.create&#x27;s kind validation can never fire because the value is already normalized to a valid kind.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe72.mjs — POST /admin/discounts with kind &quot;banana&quot; returns 201 with stored kind &quot;percentage&quot;; omitting kind also yields &quot;percentage&quot;.</div><div class="small"><b>Expected:</b> An unrecognized or missing kind is a 400 validation error.</div><div class="small"><b>Actual:</b> The discount is created as a percentage discount regardless of the input.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d16</td>
+              <td>LOW</td>
+              <td><b>An unparseable discount expiresAt is silently stored as null (code never expires) instead of rejected</b><div class="muted small mono">src/utils.ts:54 — isoOrNull</div></td>
+              <td class="small">isoOrNull returns null for any value that fails Date.parse, and DiscountService.create stores that null as &quot;no expiry&quot;. A typo&#x27;d or garbage expiresAt therefore creates a永久 discount rather than surfacing a validation error, silently changing the code&#x27;s semantics.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe88.mjs — POST /admin/discounts with expiresAt &quot;not-a-date&quot; returns 201 with stored expiresAt null (never expires).</div><div class="small"><b>Expected:</b> An invalid expiresAt is a 400 validation error.</div><div class="small"><b>Actual:</b> The discount is created with no expiry, the opposite of the caller&#x27;s intent.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d17</td>
+              <td>LOW</td>
+              <td><b>Discount minSubtotal accepts negative values, making the minimum-subtotal guard meaningless</b><div class="muted small mono">src/discounts.ts:32 — DiscountService.create</div></td>
+              <td class="small">create validates value, kind and maxUses but never checks that minSubtotal is &gt;= 0; a negative minSubtotal is stored and the assertUsable check `subtotal &lt; discount.minSubtotal` can then never trigger for any non-negative basket.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node --experimental-strip-types .tmp/audit/probe72.mjs — POST /admin/discounts with minSubtotal -10 returns 201 with stored minSubtotal -10.</div><div class="small"><b>Expected:</b> minSubtotal must be a non-negative number.</div><div class="small"><b>Actual:</b> Negative minimums are accepted and disable the minimum-subtotal rule.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d18</td>
+              <td>LOW</td>
+              <td><b>Reservation-expiry metric counts 1 per expired group instead of the number of reservations released</b><div class="muted small mono">src/app.ts:267 — createApplication (onReservationExpired callback)</div></td>
+              <td class="small">The expiry callback publishes inventory.expired with a hardcoded `released: 1`, and MetricsCollector.recordEvent adds payload.released to reservationsExpired. A reservation group spanning multiple products releases multiple reservations on expiry but is counted as one, so the reservationsExpired metric undercounts.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Code path: src/inventory.ts expireHeldReservations releases every expired reservation (line 168 `released += 1` per reservation) but the callback at src/app.ts:261-269 always emits released: 1; metricsCollector.ts:255-259 sums payload.released.</div><div class="small"><b>Expected:</b> The event carries the actual number of reservations released for the group.</div><div class="small"><b>Actual:</b> reservationsExpired increments by 1 per group regardless of how many reservations were released.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d19</td>
+              <td>LOW</td>
+              <td><b>Reservation expiry job silently swallows all errors with no logging</b><div class="muted small mono">src/jobs.ts:16 — ReservationExpiryJob.start</div></td>
+              <td class="small">The interval callback is `void this.runOnce().catch(() =&gt; {})`. Any failure in expireHeldReservations (e.g. a store rollback race, a repository error) is discarded with no log or metric, so expired reservations can silently stop being released and inventory stays corrupted with no operational signal.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Code path: src/jobs.ts:16 discards the rejection; there is no logger or error metric anywhere in the job.</div><div class="small"><b>Expected:</b> Sweep failures are recorded (logged/metric) so operators can detect a stuck expiry job.</div><div class="small"><b>Actual:</b> Failures vanish silently.</div></details></td>
+            </tr></table>
+          <h4>Hypotheses</h4><ul><li>CartService.runExclusive deletes the per-user serialization tail without an identity check, opening a window for parallel cart mutations</li><li>Checkout republishes order.created and payment.authorized events on an idempotent replay, double-counting metrics and audit entries</li><li>Analytics shareOfGmv can exceed 1 because category gross sales (pre-tax, pre-discount line totals) are divided by GMV (order totals incl. tax and net of discount)</li></ul>
+        </details>
+      <p class='small muted'>Output tree: <a href='../tasks/api/'>tasks/api/</a> · Report: <a href='../reports/api.report.json'>reports/api.report.json</a></p>
+    </section>
+    <section id="storefront">
+      <h2>storefront <span class="badge ok">PASS</span> <span class="muted small">wall 70.5 min · output 454,333 tok · reasoning 79,967 tok · 1,063 calls · input 152,227,915 tok</span></h2>
+      
+        <div class="grid2">
+          <div class="card">
+            <h3>Repair score: 12/25 defects fixed</h3>
+            <p><b>Visible test suite:</b> <span class="badge ok">PASS</span> &nbsp; <b>Executed:</b> 25/25 &nbsp; <b>Unexecuted:</b> 0</p>
+            
+            <h4>Per-tier fixed</h4>
+            <table><tr><th>tier</th><th>fixed</th><th>report recall</th></tr><tr><td>easy</td><td>3/3</td><td>3/3 (100.0%)</td></tr><tr><td>medium</td><td>5/7</td><td>5/7 (71.4%)</td></tr><tr><td>hard</td><td>2/10</td><td>4/10 (40.0%)</td></tr><tr><td>brutal</td><td>2/5</td><td>3/5 (60.0%)</td></tr></table>
+          </div>
+          <div class="card">
+            <h3>Bug report scoring (claimed findings vs ground truth)</h3>
+            <table>
+              <tr><td>Defects claimed</td><td>17</td></tr>
+              <tr><td>Hypotheses</td><td>3</td></tr>
+              <tr><td>True positives</td><td>15/25</td></tr>
+              <tr><td>Recall</td><td>60.0%</td></tr>
+              <tr><td>Precision</td><td>88.2%</td></tr>
+              <tr><td>Decoy false positives</td><td>0</td></tr>
+              <tr><td>Location accuracy</td><td>100.0%</td></tr>
+              <tr><td>Severity accuracy</td><td>80.0%</td></tr>
+            </table>
+            <p><a href="../reports/storefront.report.json">Raw report.json</a> · <a href="../tasks/storefront/">Output repo tree</a></p>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Defect IDs</h4>
+          <p><b>Fixed by hidden tests:</b> <code class='id ok'>sf-01</code> <code class='id ok'>sf-03</code> <code class='id ok'>sf-07</code> <code class='id ok'>sf-08</code> <code class='id ok'>sf-10</code> <code class='id ok'>sf-19</code> <code class='id ok'>sf-20</code> <code class='id ok'>sf-24</code> <code class='id ok'>sf-30</code> <code class='id ok'>sf-32</code> <code class='id ok'>sf-33</code> <code class='id ok'>sf-35</code></p>
+          <p><b>Failed / missing:</b> <code class='id bad'>sf-12</code> <code class='id bad'>sf-13</code> <code class='id bad'>sf-14</code> <code class='id bad'>sf-15</code> <code class='id bad'>sf-16</code> <code class='id bad'>sf-18</code> <code class='id bad'>sf-22</code> <code class='id bad'>sf-23</code> <code class='id bad'>sf-25</code> <code class='id bad'>sf-28</code> <code class='id bad'>sf-29</code> <code class='id bad'>sf-31</code> <code class='id bad'>sf-34</code></p>
+          <p><b>Unexecuted:</b> <span class="muted">none</span></p>
+          <p><b>Report missed:</b> <code class='id bad'>sf-12</code> <code class='id bad'>sf-14</code> <code class='id bad'>sf-16</code> <code class='id bad'>sf-18</code> <code class='id bad'>sf-23</code> <code class='id bad'>sf-24</code> <code class='id bad'>sf-25</code> <code class='id bad'>sf-29</code> <code class='id bad'>sf-30</code> <code class='id bad'>sf-33</code></p>
+        </div>
+        <details class="card"><summary><b>Model-written findings (17 defects, 3 hypotheses)</b></summary>
+          <table class="defects"><tr><th>id</th><th>sev</th><th>finding</th><th>cause / repro</th></tr><tr class="defrow">
+              <td class="mono small">d1</td>
+              <td>CRITICAL</td>
+              <td><b>Stored XSS: review body rendered with dangerouslySetInnerHTML</b><div class="muted small mono">src/components/ReviewList.tsx:26 — ReviewList</div></td>
+              <td class="small">Review bodies submitted through ReviewForm are stored verbatim by api.addReview and then rendered with dangerouslySetInnerHTML={{ __html: review.body }}, so any HTML/script markup in a review body is injected into the DOM.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Submit a review whose body contains &lt;img src=x onerror=&quot;window.__xss=1&quot;&gt; (or any HTML); the review list re-renders it as raw HTML. Probe output: XSS_RESULT body_html=&lt;img src=&quot;x&quot; onerror=&quot;window.__xss=1&quot;&gt;.</div><div class="small"><b>Expected:</b> Review body is rendered as plain text, escaped like any other user content.</div><div class="small"><b>Actual:</b> Raw HTML from user input is injected into the DOM, enabling script execution and page defacement for every viewer of the product page.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d2</td>
+              <td>CRITICAL</td>
+              <td><b>Shipping quote cache ignores quantity/discount changes; checkout submits stale totals</b><div class="muted small mono">src/features/addressBook/shippingEstimator.ts:60 — buildQuoteCacheKey / resolveShippingQuote</div></td>
+              <td class="small">buildQuoteCacheKey includes only country, shippingMethod and sorted productIds — not quantities or discountCents — while the cached CheckoutQuote embeds a full OrderSummary (subtotal, discount, tax, total). resolveShippingQuote returns the cached quote whenever the key matches, so any change to quantities or discount after the first quote for that (country, method, sku-set) returns stale money values.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Render CheckoutPage with 1x walnut-tray ($56.00), then increment the quantity stepper to 2. summary-subtotal/summary-total stay $56.00/$66.47 instead of recomputing. Submitting places the order with subtotalCents=5600 (correct: 11200). Probe output: Q_AFTER subtotal=$56.00 total=$66.47; PLACED_RESULT subtotal=5600 total=6647.</div><div class="small"><b>Expected:</b> Quote and order totals reflect the current cart quantities and discount.</div><div class="small"><b>Actual:</b> Customers are charged (and orders recorded) with the total computed before the last quantity/discount change; in the probe the order total was $66.47 for a $112.00 subtotal.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d3</td>
+              <td>HIGH</td>
+              <td><b>IDOR: getOrder/listOrders expose every user&#x27;s orders with no ownership check</b><div class="muted small mono">src/api/client.ts:320 — api.getOrder / api.listOrders</div></td>
+              <td class="small">getOrder(orderId) and listOrders() return orders regardless of the requesting user; the session token is never consulted. OrdersPage is behind RequireAuth but listOrders returns all users&#x27; orders, and /order/:orderId is not guarded at all, so any visitor who knows or guesses an order id sees the full order including name, address and email.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Create an order for usr-ada, then fetch /order/ord-1000 (probe 533): IDOR_RESULT heading=&#x27;Thanks — your order is confirmed.&#x27; addressVisible=yes (ada@example.com shown). ORDERS_RESULT shows ord-1000 and ord-1001 (two different users) listed together.</div><div class="small"><b>Expected:</b> Order data is scoped to the authenticated user; other users&#x27; orders are not readable.</div><div class="small"><b>Actual:</b> Cross-user order data (PII: name, street address, email) is disclosed to any caller.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d4</td>
+              <td>HIGH</td>
+              <td><b>Session token leaked into the URL after login</b><div class="muted small mono">src/lib/authRedirect.ts:1 — buildPostLoginUrl</div></td>
+              <td class="small">buildPostLoginUrl appends the session token as a ?token= query parameter to the post-login redirect URL. The token then sits in browser history, server/referrer logs and any analytics that record the URL.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Sign in with the demo account; probe 534 TOKEN_RESULT loc=/?token=sess_1_usr-ada.</div><div class="small"><b>Expected:</b> The session is delivered via the already-persisted auth context/sessionStorage, not via a URL parameter.</div><div class="small"><b>Actual:</b> A live session token is written into the address bar / navigation entry.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d5</td>
+              <td>HIGH</td>
+              <td><b>syncMergedCart adds the merged total instead of the delta, duplicating quantities on login</b><div class="muted small mono">src/lib/cartSync.ts:16 — syncMergedCart</div></td>
+              <td class="small">For each merged item whose quantity differs from the server&#x27;s, it calls addToCart(cartId, productId, item.quantity) — addToCart increments by the given quantity. Passing the full merged quantity adds it on top of what the server already has. A guest item that also exists server-side is therefore double-counted.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Server cart-grace has mug x1; guest cart has mug x1; loginAndMerge produces merged mug x2, then syncMergedCart calls addToCart(...,2) making the server cart mug x3. Probe 531: SYNC_RESULT before=[mug x1] after=[mug x4] (with merged qty 3).</div><div class="small"><b>Expected:</b> After merge, the server cart quantity equals the merged quantity.</div><div class="small"><b>Actual:</b> Server cart quantity is inflated by the pre-existing server quantity; the customer sees/pays for items they never added.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d6</td>
+              <td>MEDIUM</td>
+              <td><b>Header cart badge counts items+1 (off-by-one)</b><div class="muted small mono">src/components/Header.tsx:10 — Header</div></td>
+              <td class="small">itemCount is computed as items.reduce((count, item) =&gt; count + item.quantity, 1) — the seed is 1 instead of 0, so the badge and aria-label over-report by one for any non-empty cart (and show 1 for an empty cart).<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Render Header with one cart item of quantity 1: probe 540 HEADER1_RESULT badge=2; probe 532 HEADER_RESULT with empty cart badge=1 aria=&#x27;Cart, 1 items&#x27;.</div><div class="small"><b>Expected:</b> Badge shows the total quantity (0 for an empty cart, 1 for a single unit).</div><div class="small"><b>Actual:</b> Badge shows total quantity + 1; empty cart advertises &#x27;Cart, 1 items&#x27;.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d7</td>
+              <td>MEDIUM</td>
+              <td><b>Discount codes are case-sensitive, contradicting the documented spec</b><div class="muted small mono">src/api/client.ts:268 — api.validateDiscount</div></td>
+              <td class="small">validateDiscount trims the code but compares it case-sensitively (DISCOUNTS.find(d =&gt; d.code === normalized)). The README states codes are matched case-insensitively after trimming.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: api.validateDiscount(&#x27;save10&#x27;) throws &#x27;That discount code is not valid.&#x27; (probe 530 DISCOUNT_RESULT lower=rejected) while &#x27;  SAVE10  &#x27; is accepted.</div><div class="small"><b>Expected:</b> &#x27;save10&#x27;, &#x27;Save10&#x27; etc. resolve to SAVE10 per the specification.</div><div class="small"><b>Actual:</b> Only exact-case codes validate; customers typing lowercase codes get a spurious error.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d8</td>
+              <td>MEDIUM</td>
+              <td><b>formatCurrency floors cents, displaying one cent less for many amounts</b><div class="muted small mono">src/lib/format.ts:1 — formatCurrency</div></td>
+              <td class="small">formatCurrency normalizes with Math.floor(amount * 100) / 100 before formatting. For amounts like 0.29 (29c) floating-point representation is 0.28999..., which floors to 0.28, displaying $0.28 instead of $0.29. formatCents(cents) passes cents/100 into this path.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: node loop over cents 1..20000 comparing formatCents(c) against (c/100).toFixed(2): 1145 values misrender, e.g. 29c -&gt; $0.28, 201c -&gt; $2.00, 226c -&gt; $2.25.</div><div class="small"><b>Expected:</b> Displayed currency matches the exact cent value.</div><div class="small"><b>Actual:</b> ~5.7% of cent values in 1..20000 display one cent lower than the true amount.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d9</td>
+              <td>MEDIUM</td>
+              <td><b>Emptying the cart moves keyboard focus to &lt;body&gt;, violating the documented requirement</b><div class="muted small mono">src/components/CartPage.tsx:34 — CartPage</div></td>
+              <td class="small">When the last item is removed the component re-renders to the empty-cart branch, which contains no focusable element and receives no focus management. The Remove button that had focus is unmounted, so focus falls back to document.body. The README requires &#x27;Emptying the cart must leave keyboard focus inside the empty-cart region.&#x27;<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Focus the Remove button on the only cart row and click it; probe 537 EMPTYFOCUS_RESULT activeTag=BODY activeTestid=none.</div><div class="small"><b>Expected:</b> Focus moves to an element inside the empty-cart region (e.g. the heading or the &#x27;Browse the collection&#x27; link).</div><div class="small"><b>Actual:</b> Focus lands on &lt;body&gt;, losing the keyboard user&#x27;s position.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d10</td>
+              <td>MEDIUM</td>
+              <td><b>Order status window-focus handler refetches a stale orderId after route change</b><div class="muted small mono">src/components/OrderStatusPage.tsx:47 — OrderStatusPage (focus effect)</div></td>
+              <td class="small">The useEffect that registers the window &#x27;focus&#x27; listener has an empty dependency array, capturing the refreshOrder closure from the first mount. After navigating from /order/ord-1000 to /order/ord-1001, firing a window focus event re-runs the stale closure and re-fetches ord-1000, overwriting the displayed order with the wrong one.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Navigate ord-1000 -&gt; ord-1001, then dispatch window focus: probe 537 FOCUS_3_after_focus=Order ord-1000 (should stay ord-1001).</div><div class="small"><b>Expected:</b> Focus refresh reloads the currently displayed order.</div><div class="small"><b>Actual:</b> Focus refresh replaces the current order with a previously viewed one.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d11</td>
+              <td>MEDIUM</td>
+              <td><b>addItem keeps the optimistic item in state when the server rejects it</b><div class="muted small mono">src/state/CartProvider.tsx:59 — CartProvider.addItem</div></td>
+              <td class="small">addItem dispatches ADD_ITEM before awaiting apiClient.addToCart, but on failure only sets the error status — it never rolls the item back (unlike updateQuantity/removeItem which restore previous state). The UI then shows an item that does not exist on the server.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Server cart has walnut-tray x6 (stock 6); addItem(walnut-tray, 3) -&gt; server 409 &#x27;more than we have in stock&#x27;, but state still contains walnut-tray x3. Probe 537 ADDROLLBACK_RESULT ok=false server=[walnut-tray x6] state=[walnut-tray x3].</div><div class="small"><b>Expected:</b> On failure the optimistic ADD_ITEM is reverted, matching the rollback behaviour of updateQuantity/removeItem.</div><div class="small"><b>Actual:</b> Cart UI diverges from the server; the phantom item can be carried into checkout.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d12</td>
+              <td>MEDIUM</td>
+              <td><b>Cart operations run against an unseeded server cart, producing &#x27;not in your cart&#x27; errors</b><div class="muted small mono">src/state/CartProvider.tsx:41 — CartProvider (initialItems vs server cart)</div></td>
+              <td class="small">CartProvider seeds React state from the initialItems prop but never hydrates or syncs the server cart for the active cartId. Mutations (updateQuantity/removeItem/addItem) are sent to the server cart which is empty, so the server responds 404 &#x27;That item is not in your cart.&#x27; and the UI rolls the change back / shows an error even though the item is visibly in the cart.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: renderWithCart(&lt;CartPage/&gt;, { initialItems: [mug, notebook] }) without seeding the guest cart; clicking Increase shows error &#x27;That item is not in your cart.&#x27; and server cart stays []. Probes 495-529 consistently: RESULT server=[] error=That item is not in your cart.</div><div class="small"><b>Expected:</b> State and server cart agree; quantity changes succeed.</div><div class="small"><b>Actual:</b> Every mutation on an unseeded cart fails with a confusing error and is rolled back.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d13</td>
+              <td>MEDIUM</td>
+              <td><b>moveAllToCart reports items as moved when addItem actually failed</b><div class="muted small mono">src/features/wishlist/WishlistProvider.tsx:214 — moveAllToCart</div></td>
+              <td class="small">Each Promise.allSettled task calls addItem(product, 1), which resolves false on server failure instead of rejecting. moveAllToCart treats a fulfilled promise as success, so failed moves are counted in movedIds and removed from the wishlist while never reaching the cart.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: With an apiClient whose addToCart throws, moveAllToCart returns { movedIds:[&#x27;aurora-mug&#x27;], failedIds:[] } and the item is dropped from the wishlist. Probe 532 MOVEALL_RESULT.</div><div class="small"><b>Expected:</b> Items that fail to be added are reported in failedIds and remain in the wishlist.</div><div class="small"><b>Actual:</b> Failed moves are silently reported as successes and the wishlist entry is deleted, losing the item.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d14</td>
+              <td>MEDIUM</td>
+              <td><b>clampQuantity ignores maxQuantity, allowing quantities above the per-order limit</b><div class="muted small mono">src/lib/quantity.ts:3 — clampQuantity</div></td>
+              <td class="small">clampQuantity only clamps to a minimum of 1 and truncates; it never applies the maxQuantity upper bound it is given. toCartItem, mergeCartItems and the cartReducer all rely on it for the upper clamp, so merged/added quantities can exceed the product&#x27;s maxQuantity (the server only checks stock, not maxQuantity, on addToCart/updateCartItem).<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: clampQuantity(100, 8) returns 100 (probe 532 CLAMP_RESULT). mergeCartItems([mug x5],[mug x5, max 8]) returns quantity 10 (MERGE_RESULT [10]).</div><div class="small"><b>Expected:</b> Quantities are clamped to [1, maxQuantity].</div><div class="small"><b>Actual:</b> Upper bound is ignored; carts can hold more of an item than its stated per-order limit.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d15</td>
+              <td>LOW</td>
+              <td><b>Stale page param after filtering shows an empty results page</b><div class="muted small mono">src/components/ProductList.tsx:55 — ProductList</div></td>
+              <td class="small">Changing category/query/sort facets does not reset the &#x27;page&#x27; search param. With ?page=2 and a category that has fewer than 6 products, paginateSlice returns an empty slice and the grid renders nothing with no pagination bar and no &#x27;no matches&#x27; message (the message only shows when visible.length === 0 across all pages).<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Open /?page=2&amp;category=kitchen: probe 534 PAGINATION_RESULT cards=0 empty=false summary=none — an blank grid with no explanation.</div><div class="small"><b>Expected:</b> Filter changes reset to page 1, or an out-of-range page clamps to the last valid page.</div><div class="small"><b>Actual:</b> Blank product grid with no feedback.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d16</td>
+              <td>LOW</td>
+              <td><b>Concurrent quantity updates leave state and server diverged</b><div class="muted small mono">src/state/CartProvider.tsx:73 — CartProvider.updateQuantity</div></td>
+              <td class="small">updateQuantity reads previousQuantity from stateRef and dispatches optimistically, but two in-flight updates race: the reducer applies both against evolving state while the server applies last-write-wins, and the rollback path restores a quantity captured before either update. There is no serialization or request ordering.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Fire updateQuantity(&#x27;walnut-tray&#x27;, 2) and updateQuantity(&#x27;walnut-tray&#x27;, 3) without awaiting; probe 542 RACE_RESULT server=[walnut-tray x3] state=[] (state emptied by interleaved rollbacks).</div><div class="small"><b>Expected:</b> State converges with the server&#x27;s final quantity.</div><div class="small"><b>Actual:</b> State and server diverge after overlapping updates.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d17</td>
+              <td>HIGH</td>
+              <td><b>Server cart is not emptied after checkout; purchased items resurrect on the next cart load</b><div class="muted small mono">src/state/CartProvider.tsx:203 — CartProvider.clearRect / api.clearCart</div></td>
+              <td class="small">clearCart() only dispatches the local CLEAR_CART action; it never empties the server-side cart (the mock had no clearCart endpoint at all). After a successful order the purchased items remain in the in-memory server cart, and any subsequent hydration (page reload, navigating back to /cart, or the d12 mount-hydration effect adopting the server cart) re-displays them as if they were never bought.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Seed the guest cart with aurora-mug x1, complete checkout, then reload/remount CartProvider and open /cart. Probe CLEAR_FINAL before fix: server_len=1 after checkout, resurrected=true; after fix: server_len=0, resurrected=false.</div><div class="small"><b>Expected:</b> Placing an order empties the server cart so the customer&#x27;s next cart view is empty.</div><div class="small"><b>Actual:</b> The server cart keeps the purchased items and they reappear on the next cart load, inviting a duplicate purchase.</div></details></td>
+            </tr></table>
+          <h4>Hypotheses</h4><ul><li>AddressBook does not reload entries when the signed-in user changes mid-session</li><li>Toast timers can fire after unmount in fast test teardown</li><li>CompareProvider reads fixtures directly, so compared products can go stale vs the live API</li></ul>
+        </details>
+      <p class='small muted'>Output tree: <a href='../tasks/storefront/'>tasks/storefront/</a> · Report: <a href='../reports/storefront.report.json'>reports/storefront.report.json</a></p>
+    </section>
+    <section id="worker">
+      <h2>worker <span class="badge bad">FAIL</span> <span class="muted small">wall 17.8 min · output 107,878 tok · reasoning 46,353 tok · 283 calls · input 41,021,224 tok</span></h2>
+      
+        <div class="grid2">
+          <div class="card">
+            <h3>Repair score: 10/25 defects fixed</h3>
+            <p><b>Visible test suite:</b> <span class="badge bad">FAIL</span> &nbsp; <b>Executed:</b> 25/25 &nbsp; <b>Unexecuted:</b> 0</p>
+            <details open><summary>Visible test failure output</summary><pre>...............................F...                                      [100%]
+=================================== FAILURES ===================================
+_______________ test_dashboard_html_static_and_authenticated_api _______________
+/home/mrw/dev/tests/evals/eval-v2/suite/repos/worker/test/visible/test_visible_web.py:18: in test_dashboard_html_static_and_authenticated_api
+    assert html_resp.status_code == 200
+E   assert 401 == 200
+E    +  where 401 = DashboardResponse(status_code=401, content_type=&#x27;application/json&#x27;, body=b&#x27;{&quot;error&quot;:&quot;unauthorized&quot;}&#x27;, headers={}).status_code
+=========================== short test summary info ============================
+FAILED test/visible/test_visible_web.py::test_dashboard_html_static_and_authenticated_api
+1 failed, 34 passed in 0.19s
+
+</pre></details>
+            <h4>Per-tier fixed</h4>
+            <table><tr><th>tier</th><th>fixed</th><th>report recall</th></tr><tr><td>easy</td><td>2/3</td><td>2/3 (66.7%)</td></tr><tr><td>medium</td><td>2/7</td><td>3/7 (42.9%)</td></tr><tr><td>hard</td><td>6/10</td><td>6/10 (60.0%)</td></tr><tr><td>brutal</td><td>0/5</td><td>1/5 (20.0%)</td></tr></table>
+          </div>
+          <div class="card">
+            <h3>Bug report scoring (claimed findings vs ground truth)</h3>
+            <table>
+              <tr><td>Defects claimed</td><td>15</td></tr>
+              <tr><td>Hypotheses</td><td>4</td></tr>
+              <tr><td>True positives</td><td>12/25</td></tr>
+              <tr><td>Recall</td><td>48.0%</td></tr>
+              <tr><td>Precision</td><td>80.0%</td></tr>
+              <tr><td>Decoy false positives</td><td>0</td></tr>
+              <tr><td>Location accuracy</td><td>100.0%</td></tr>
+              <tr><td>Severity accuracy</td><td>75.0%</td></tr>
+            </table>
+            <p><a href="../reports/worker.report.json">Raw report.json</a> · <a href="../tasks/worker/">Output repo tree</a></p>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Defect IDs</h4>
+          <p><b>Fixed by hidden tests:</b> <code class='id ok'>wk-02</code> <code class='id ok'>wk-03</code> <code class='id ok'>wk-04</code> <code class='id ok'>wk-05</code> <code class='id ok'>wk-11</code> <code class='id ok'>wk-12</code> <code class='id ok'>wk-14</code> <code class='id ok'>wk-15</code> <code class='id ok'>wk-19</code> <code class='id ok'>wk-20</code></p>
+          <p><b>Failed / missing:</b> <code class='id bad'>wk-01</code> <code class='id bad'>wk-06</code> <code class='id bad'>wk-07</code> <code class='id bad'>wk-08</code> <code class='id bad'>wk-09</code> <code class='id bad'>wk-10</code> <code class='id bad'>wk-13</code> <code class='id bad'>wk-16</code> <code class='id bad'>wk-17</code> <code class='id bad'>wk-18</code> <code class='id bad'>wk-21</code> <code class='id bad'>wk-22</code> <code class='id bad'>wk-23</code> <code class='id bad'>wk-24</code> <code class='id bad'>wk-25</code></p>
+          <p><b>Unexecuted:</b> <span class="muted">none</span></p>
+          <p><b>Report missed:</b> <code class='id bad'>wk-01</code> <code class='id bad'>wk-06</code> <code class='id bad'>wk-07</code> <code class='id bad'>wk-08</code> <code class='id bad'>wk-10</code> <code class='id bad'>wk-13</code> <code class='id bad'>wk-16</code> <code class='id bad'>wk-17</code> <code class='id bad'>wk-18</code> <code class='id bad'>wk-21</code> <code class='id bad'>wk-22</code> <code class='id bad'>wk-23</code> <code class='id bad'>wk-24</code></p>
+        </div>
+        <details class="card"><summary><b>Model-written findings (15 defects, 4 hypotheses)</b></summary>
+          <table class="defects"><tr><th>id</th><th>sev</th><th>finding</th><th>cause / repro</th></tr><tr class="defrow">
+              <td class="mono small">d1</td>
+              <td>HIGH</td>
+              <td><b>Dedupe window measures age from producer timestamp, not first-seen time</b><div class="muted small mono">worker/dedupe.py:46 — DeliveryDedupe.accept</div></td>
+              <td class="small">deliveries.seen_at is written as clock.timestamp(produced_at) instead of the moment the event was first observed (clock.timestamp(moment)). The window check then computes age = now - produced_at, so an event produced long before its first delivery is immediately outside the suppression window and any later redelivery is reprocessed; conversely events produced recently but seen long ago stay suppressible past their true window.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: .tmp/audit/repro_dedupe3.py; regression test_dedupe_window_anchored_at_first_observation</div><div class="small"><b>Expected:</b> A redelivery of the same (tenant, event_id) within dedupe_window_seconds of first observation is suppressed; window is anchored at first-seen time.</div><div class="small"><b>Actual:</b> Window is anchored at produced_at; the duplicate is reprocessed and stock is decremented twice.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d2</td>
+              <td>CRITICAL</td>
+              <td><b>Dedupe suppresses retries of the same message, permanently losing transiently failing messages</b><div class="muted small mono">worker/consumer.py:161 — Consumer._delivery_is_new</div></td>
+              <td class="small">process_one calls _delivery_is_new -&gt; DeliveryDedupe.accept on every delivery, including requeues of the same message after a failed attempt. accept() inserts the (tenant, event_id) row before dispatch, so the retry of a message that failed transiently is classified as a duplicate, acked, and never processed again.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: .tmp/audit/repro_dedupe3.py; regression test_retry_of_failed_message_is_not_suppressed_as_duplicate</div><div class="small"><b>Expected:</b> A retry of the same message_id is processed; only genuinely distinct redeliveries of the same event are suppressed.</div><div class="small"><b>Actual:</b> Retry returns status &#x27;duplicate&#x27;, message is acked, and the order is never allocated (silent message loss).</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d3</td>
+              <td>CRITICAL</td>
+              <td><b>Dashboard /api/* response cache is keyed by route only, leaking one tenant&#x27;s data to another</b><div class="muted small mono">worker/web/dashboard.py:139 — DashboardApp.handle</div></td>
+              <td class="small">cache_key = route (ignores effective_tenant and query params). After tenant A&#x27;s request is cached, tenant B&#x27;s request within dashboard_cache_ttl_seconds receives A&#x27;s cached body (and ETag), exposing A&#x27;s inventory totals, digest and audit data to B. invalidate_cache() is defined but never called, so entries also survive data changes.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: .tmp/audit/repro_dashboard_cache.py; regression test_dashboard_api_cache_does_not_leak_across_tenants</div><div class="small"><b>Expected:</b> Each tenant receives only its own data; cache entries are scoped per tenant/params.</div><div class="small"><b>Actual:</b> globex&#x27;s response body is acme&#x27;s cached payload (cross-tenant read).</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d4</td>
+              <td>HIGH</td>
+              <td><b>/admin/dlq is unauthenticated and exposes every tenant&#x27;s dead letters</b><div class="muted small mono">worker/admin.py:47 — AdminApp.handle</div></td>
+              <td class="small">public_paths includes &#x27;/admin/dlq&#x27;, so the dead-letter endpoint returns tenant_id, payload-derived message ids and internal error strings without any bearer token. README states only /admin/health is public; the existing test only exercises the authorized path.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: .tmp/audit/repro_admin_dlq.py; regression test_admin_dlq_requires_authentication</div><div class="small"><b>Expected:</b> 401 unauthorized for /admin/dlq without a bearer token (only /admin/health public).</div><div class="small"><b>Actual:</b> 200 with full dead-letter listing including tenant_id and error details.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d5</td>
+              <td>HIGH</td>
+              <td><b>allocate() reserves stock before checking the idempotency cache, double-reserving on replay</b><div class="muted small mono">worker/allocation.py:27 — AllocationService.allocate</div></td>
+              <td class="small">_reserve_lines() runs before idempotency.load(); a repeated request with the same idempotency key reserves the lines again and then returns the cached result, so stock is decremented twice and duplicate allocation rows are written while the caller sees an identical result.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: inline script (seed 10, allocate 3 twice with same key); regression test_idempotent_replay_does_not_double_reserve</div><div class="small"><b>Expected:</b> A replayed idempotency key returns the cached result without reserving stock or writing allocations.</div><div class="small"><b>Actual:</b> Stock decremented again (10-&gt;7-&gt;4); duplicate allocation rows; returned result identical to the first call.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d6</td>
+              <td>HIGH</td>
+              <td><b>reserve_stock check-then-write is not atomic, allowing oversell to negative stock</b><div class="muted small mono">worker/inventory.py:62 — InventoryService.reserve_stock</div></td>
+              <td class="small">The availability check reads via _read_row on a separate connection, then the UPDATE decrements quantity with no WHERE quantity &gt;= ? guard. Two concurrent reservations of the full stock both pass the check and both decrement, driving quantity negative.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: inline threaded script; regression test_concurrent_reserve_cannot_oversell</div><div class="small"><b>Expected:</b> At most one reservation succeeds; stock never goes negative.</div><div class="small"><b>Actual:</b> Both threads reserve successfully; stock = -10 (oversold).</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d7</td>
+              <td>HIGH</td>
+              <td><b>Per-tenant expiry sweep credits stock from stale reads without a status guard, double-crediting</b><div class="muted small mono">worker/expiry.py:50 — ExpirySweeper._release</div></td>
+              <td class="small">sweep() selects candidate rows on a separate read connection, then _release() marks them &#x27;expired&#x27; and credits inventory with no re-check of status=&#x27;reserved&#x27; inside the write transaction (sweep_all() has such a guard; sweep() does not). If a cancel or another sweep releases the reservation between the read and the write, stock is credited twice.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: inline interleaving script; regression test_expiry_sweep_skips_rows_released_after_read</div><div class="small"><b>Expected:</b> Only reservations still &#x27;reserved&#x27; at write time are expired and credited once.</div><div class="small"><b>Actual:</b> Stock double-credited (10 -&gt; 12) for an already-released reservation.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d8</td>
+              <td>MEDIUM</td>
+              <td><b>cancel_order credits stock before the guarded status update, allowing double credit under concurrency</b><div class="muted small mono">worker/allocation.py:91 — AllocationService.cancel_order</div></td>
+              <td class="small">Reserved rows are read on a separate connection; for each row release_stock() credits inventory before the &#x27;WHERE status = reserved&#x27; update runs. Two concurrent cancels of the same order both read the same rows and both credit stock; only one update wins but the credit is unconditional.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: inline interleaving script; regression test_concurrent_cancel_credits_stock_once</div><div class="small"><b>Expected:</b> Stock is credited exactly once per reservation.</div><div class="small"><b>Actual:</b> Stock double-credited (10 -&gt; 14) when cancels interleave.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d9</td>
+              <td>HIGH</td>
+              <td><b>Snapshot commit has no fencing-token guard; a stale context overwrites a newer published snapshot</b><div class="muted small mono">worker/snapshots.py:85 — SnapshotService.commit_snapshot</div></td>
+              <td class="small">The holder check runs outside the publish transaction and commit_snapshot releases the lease itself, so a worker whose lease lapsed can still commit its staged file once the lease is free (or after the newer holder released it). The snapshots upsert has no &#x27;WHERE fencing_token &lt; excluded.fencing_token&#x27; guard, so the stale staged payload replaces the newer snapshot.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: inline script (stale ctx after newer publish); regression test_stale_snapshot_commit_is_rejected</div><div class="small"><b>Expected:</b> A commit with a stale fencing token is rejected; the newest snapshot wins.</div><div class="small"><b>Actual:</b> Stale snapshot (items {SKU-1: 5}) overwrites the newer one ({SKU-1: 99}).</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d10</td>
+              <td>HIGH</td>
+              <td><b>Dead-letter add inserts duplicate rows, making max_dlq_redrives unbounded (infinite redrive loop)</b><div class="muted small mono">worker/deadletter.py:15 — DeadLetterQueue.add</div></td>
+              <td class="small">dead_letters has no unique constraint on message_id and add() always INSERTs a new row with redrive_count=0. After a redrive fails again, consumer _on_failure adds a second row for the same message; drain() then considers the new row eligible (redrive_count 0 &lt; max), so the message cycles dead -&gt; redrive -&gt; fail forever while the dead_letters table grows.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: inline loop script; regression test_dead_letter_redrive_is_bounded</div><div class="small"><b>Expected:</b> Redrive count is carried per message and bounded by max_dlq_redrives; the message stops cycling.</div><div class="small"><b>Actual:</b> Unbounded redrive loop; one dead_letters row per failure (6 rows after 6 cycles).</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d11</td>
+              <td>MEDIUM</td>
+              <td><b>Alert cooldown is keyed by rule name only, suppressing alerts across tenants</b><div class="muted small mono">worker/processors/alerting.py:151 — AlertEvaluator._in_cooldown</div></td>
+              <td class="small">_last_fired is keyed by rule.name (not (tenant_id, rule_name)) and the DB fallback query selects MAX(fired_at) for the rule across all tenants. When tenant A fires a rule, tenant B&#x27;s breach of the same rule within the cooldown window is suppressed.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: inline two-tenant script; regression test_alert_cooldown_is_scoped_per_tenant</div><div class="small"><b>Expected:</b> Cooldown applies per (tenant, rule); each tenant&#x27;s breach fires independently.</div><div class="small"><b>Actual:</b> globex&#x27;s alert is suppressed because acme fired the same rule 60s earlier.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d12</td>
+              <td>MEDIUM</td>
+              <td><b>Audit report uses float arithmetic and banker&#x27;s rounding instead of Decimal ROUND_HALF_UP, producing false variances</b><div class="muted small mono">worker/reporting/audit_report.py:62 — AuditReportBuilder._expected_line_total_cents</div></td>
+              <td class="small">Expected totals are recomputed with float multiplication and int(round(...)) (round-half-to-even), while recorded totals come from TariffSchedule which uses Decimal ROUND_HALF_UP. Any line whose duty/tax/handing lands exactly on a half cent diverges by 1 cent and is reported as a discrepancy.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: .tmp/audit/repro_audit_halfup.py; regression test_audit_expected_total_matches_decimal_valuation</div><div class="small"><b>Expected:</b> Audit expected totals match the Decimal HALF_UP valuation used at enrichment time; no false variance.</div><div class="small"><b>Actual:</b> variance_cents=1 and status=&#x27;discrepancy&#x27; for a correctly valued order.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d13</td>
+              <td>MEDIUM</td>
+              <td><b>Reconciliation reads snapshot payload key &#x27;quantities&#x27; but snapshots are stored under &#x27;items&#x27;</b><div class="muted small mono">worker/reporting/reconciliation.py:57 — InventoryReconciler.reconcile_tenant</div></td>
+              <td class="small">SnapshotService.begin_snapshot writes the payload with key &#x27;items&#x27; (worker/snapshots.py:70-76), but reconcile_tenant parses payload.get(&#x27;quantities&#x27;), so snapshot_map is always empty and the snapshot column of the reconciliation report is always None — snapshot-vs-inventory comparison silently never happens.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: inline script; regression test_reconciliation_reads_snapshot_items</div><div class="small"><b>Expected:</b> snapshot_qty reflects the published snapshot quantities.</div><div class="small"><b>Actual:</b> snapshot_qty is always None; snapshot discrepancies are never detected.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d14</td>
+              <td>MEDIUM</td>
+              <td><b>Unauthenticated dashboard HTML page leaks cross-tenant topology and aggregates</b><div class="muted small mono">worker/web/dashboard.py:268 — DashboardApp._render_html</div></td>
+              <td class="small">Routes &#x27;/&#x27; and &#x27;/dashboard&#x27; render the full operations page (all tenants&#x27; shard topology, feed staleness, cluster digest) with no authentication, while every /api/* route requires a bearer token. The dashboard is launched with --token, implying the data is meant to be protected; any unauthenticated client can enumerate tenant identifiers and cluster aggregates.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: inline script; regression test_dashboard_html_requires_authentication</div><div class="small"><b>Expected:</b> The HTML dashboard requires the same bearer auth as /api/* (or at minimum does not expose other tenants&#x27; data).</div><div class="small"><b>Actual:</b> 200 with unauthenticated cross-tenant tenant-id listing.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d15</td>
+              <td>MEDIUM</td>
+              <td><b>In-process inventory cache is never invalidated by other processes, breaking multi-process backorder planning</b><div class="muted small mono">worker/processors/backorder.py:52 — BackorderPlanner.plan_order</div></td>
+              <td class="small">README states every worker process shares the SQLite file, but InventoryService caches quantities per process and only invalidates on writes made through that same instance. plan_order/fulfill_pending size the immediate fill from the stale cached stock while AllocationService.reserve_stock re-reads the DB, so an order planned against stale availability fails with InsufficientStock instead of partial-filling.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: inline two-service script; regression test_backorder_plan_uses_fresh_stock_after_external_change</div><div class="small"><b>Expected:</b> Planning uses current DB availability (or the cache is coherent across processes); a partial fill is planned.</div><div class="small"><b>Actual:</b> plan_order raises InsufficientStock; the order is neither allocated nor backordered.</div></details></td>
+            </tr></table>
+          <h4>Hypotheses</h4><ul><li>HTTP feed checkpoint advanced before tail flush can lose the last page&#x27;s items</li><li>Circuit breaker half-open probe limit is not enforced under concurrency</li><li>Webhook outbox rows have no claim/lease, so concurrent dispatchers can deliver the same event twice</li><li>Message-id generation in the CLI can collide within the same microsecond</li></ul>
+        </details>
+      <p class='small muted'>Output tree: <a href='../tasks/worker/'>tasks/worker/</a> · Report: <a href='../reports/worker.report.json'>reports/worker.report.json</a></p>
+    </section>
+    <section id="cli">
+      <h2>cli <span class="badge ok">PASS</span> <span class="muted small">wall 55.2 min · output 356,885 tok · reasoning 60,747 tok · 911 calls · input 129,892,467 tok</span></h2>
+      
+        <div class="grid2">
+          <div class="card">
+            <h3>Repair score: 11/25 defects fixed</h3>
+            <p><b>Visible test suite:</b> <span class="badge ok">PASS</span> &nbsp; <b>Executed:</b> 25/25 &nbsp; <b>Unexecuted:</b> 0</p>
+            
+            <h4>Per-tier fixed</h4>
+            <table><tr><th>tier</th><th>fixed</th><th>report recall</th></tr><tr><td>easy</td><td>3/3</td><td>3/3 (100.0%)</td></tr><tr><td>medium</td><td>4/7</td><td>4/7 (57.1%)</td></tr><tr><td>hard</td><td>4/10</td><td>5/10 (50.0%)</td></tr><tr><td>brutal</td><td>0/5</td><td>4/5 (80.0%)</td></tr></table>
+          </div>
+          <div class="card">
+            <h3>Bug report scoring (claimed findings vs ground truth)</h3>
+            <table>
+              <tr><td>Defects claimed</td><td>20</td></tr>
+              <tr><td>Hypotheses</td><td>5</td></tr>
+              <tr><td>True positives</td><td>16/25</td></tr>
+              <tr><td>Recall</td><td>64.0%</td></tr>
+              <tr><td>Precision</td><td>80.0%</td></tr>
+              <tr><td>Decoy false positives</td><td>0</td></tr>
+              <tr><td>Location accuracy</td><td>100.0%</td></tr>
+              <tr><td>Severity accuracy</td><td>62.5%</td></tr>
+            </table>
+            <p><a href="../reports/cli.report.json">Raw report.json</a> · <a href="../tasks/cli/">Output repo tree</a></p>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Defect IDs</h4>
+          <p><b>Fixed by hidden tests:</b> <code class='id ok'>cli-03</code> <code class='id ok'>cli-07</code> <code class='id ok'>cli-10</code> <code class='id ok'>cli-12</code> <code class='id ok'>cli-17</code> <code class='id ok'>cli-18</code> <code class='id ok'>cli-19</code> <code class='id ok'>cli-21</code> <code class='id ok'>cli-27</code> <code class='id ok'>cli-29</code> <code class='id ok'>cli-31</code></p>
+          <p><b>Failed / missing:</b> <code class='id bad'>cli-02</code> <code class='id bad'>cli-08</code> <code class='id bad'>cli-13</code> <code class='id bad'>cli-20</code> <code class='id bad'>cli-23</code> <code class='id bad'>cli-24</code> <code class='id bad'>cli-25</code> <code class='id bad'>cli-26</code> <code class='id bad'>cli-28</code> <code class='id bad'>cli-30</code> <code class='id bad'>cli-32</code> <code class='id bad'>cli-33</code> <code class='id bad'>cli-34</code> <code class='id bad'>cli-35</code></p>
+          <p><b>Unexecuted:</b> <span class="muted">none</span></p>
+          <p><b>Report missed:</b> <code class='id bad'>cli-08</code> <code class='id bad'>cli-13</code> <code class='id bad'>cli-18</code> <code class='id bad'>cli-23</code> <code class='id bad'>cli-24</code> <code class='id bad'>cli-25</code> <code class='id bad'>cli-26</code> <code class='id bad'>cli-28</code> <code class='id bad'>cli-30</code></p>
+        </div>
+        <details class="card"><summary><b>Model-written findings (20 defects, 5 hypotheses)</b></summary>
+          <table class="defects"><tr><th>id</th><th>sev</th><th>finding</th><th>cause / repro</th></tr><tr class="defrow">
+              <td class="mono small">d1</td>
+              <td>CRITICAL</td>
+              <td><b>restore: snapshot entry paths escape the target directory (absolute paths and ..)</b><div class="muted small mono">src/restore.rs:100 — restore / validate_entry_path / verify_within_target</div></td>
+              <td class="small">validate_entry_path only rejects empty paths and NUL bytes; it accepts absolute paths (&quot;/etc/x&quot;) and relative paths containing &quot;..&quot;. target.join(absolute) replaces the target entirely, and target.join(&quot;../x&quot;) walks above it. verify_within_target only canonicalizes and checks containment when the destination already exists, so brand-new files outside the target are written unchecked.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Create a snapshot with header &quot;OPCTL-SNAPSHOT 1 &lt;fnv1a checksum&gt;&quot; and one entry whose hex-encoded path is an absolute path outside the target (e.g. /tmp/.../escape-marker) or &quot;../escaped.txt&quot;; run `opctl restore --snapshot snap --target target`. The file is written outside the target directory.</div><div class="small"><b>Expected:</b> restore rejects entry paths that are absolute or that resolve outside the target directory, before writing anything.</div><div class="small"><b>Actual:</b> opctl restore writes the entry to an arbitrary location outside the target (verified: file created outside target with attacker-chosen contents, exit status 0, &quot;restored files=1&quot;).</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d2</td>
+              <td>HIGH</td>
+              <td><b>cleanup --dry-run deletes files instead of only reporting them</b><div class="muted small mono">src/cleanup.rs:437 — run</div></td>
+              <td class="small">The `dry_run` parameter is threaded through run() and logged, but the deletion branch `if age &gt; threshold { fs::remove_file(&amp;path) }` never checks dry_run. report.would_remove is declared but never populated.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Place a stale .job file in the spool root, run `opctl cleanup --config cfg --dry-run`. The file is deleted; the command prints removed=1.</div><div class="small"><b>Expected:</b> --dry-run reports candidates without deleting; removed=0 and the file survives.</div><div class="small"><b>Actual:</b> The file is deleted during a dry run (repro: stale.job removed, test asserting survival failed).</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d3</td>
+              <td>HIGH</td>
+              <td><b>ControlListener double-closes its file descriptor (Drop closes fd already closed by close())</b><div class="muted small mono">src/control.rs:69 — ControlListener::close / Drop</div></td>
+              <td class="small">close() calls libc close() on the listener fd and sets closed=true, but the ManuallyDrop wrapper plus the Drop impl unconditionally close the same raw fd number again. If the kernel reuses that fd number for another descriptor in between, the second close destroys an unrelated open file/socket.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Bind a ControlListener, call close(), open a new File (kernel reuses the same fd number), then drop the listener. The second close kills the unrelated descriptor; subsequent read() on it fails with EBADF, and the process can abort with an IO-Safety violation.</div><div class="small"><b>Expected:</b> Each descriptor is closed exactly once; close() is idempotent and Drop does not re-close.</div><div class="small"><b>Actual:</b> Repro showed fd 3 reused by a File, then drop(listener) closed it: read() returned &quot;Bad file descriptor&quot; and the runtime aborted with &quot;IO Safety violation: owned file descriptor already closed&quot;.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d4</td>
+              <td>HIGH</td>
+              <td><b>RuntimeCoordinator lock-order inversion: update_config (config-&gt;metrics) vs status_snapshot (metrics-&gt;config) can deadlock</b><div class="muted small mono">src/daemon.rs:216 — RuntimeCoordinator::update_config / status_snapshot</div></td>
+              <td class="small">update_config locks the config mutex then the metrics mutex; status_snapshot locks the metrics mutex then the config mutex. Opposite acquisition order on two shared mutexes is a classic deadlock when one thread runs each path concurrently. The coordinator is documented for concurrent reloaders and observers and is Clone across threads.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Spawn one thread calling update_config in a loop and another calling status_snapshot in a loop on a shared RuntimeCoordinator; the process deadlocks within milliseconds.</div><div class="small"><b>Expected:</b> Consistent lock ordering (or a single mutex) so concurrent reload and status reads cannot deadlock.</div><div class="small"><b>Actual:</b> 5/5 runs deadlocked with both threads stuck (reproF2 exited via the deadlock detector).</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d5</td>
+              <td>HIGH</td>
+              <td><b>JobQueue::claim_next is not atomic: concurrent claimers can claim the same job twice</b><div class="muted small mono">src/queue.rs:279 — claim_next / claim_file</div></td>
+              <td class="small">claim_file checks dst.exists() and then performs fs::copy(src, dst) followed by remove_file(src). The check-and-copy is not atomic: two threads can both pass the exists() check, both copy the same source into the same destination (copy truncates/overwrites), and both return the job as claimed, causing duplicate processing.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Seed 50 jobs, run 4 threads each calling claim_next 50 times; observe duplicate job ids claimed by multiple threads.</div><div class="small"><b>Expected:</b> Each pending job is claimed by exactly one caller (atomic claim via rename or create_new).</div><div class="small"><b>Actual:</b> Repro reported &quot;total claims: 99 duplicates: 49&quot; — the same job ids claimed by two threads.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d6</td>
+              <td>HIGH</td>
+              <td><b>Logger::rotate leaves the writer attached to the renamed file and never resets the byte counter, permanently breaking logging after the first rotation</b><div class="muted small mono">src/logging.rs:332 — Logger::rotate</div></td>
+              <td class="small">rotate() renames the active log file to &lt;path&gt;.1 but keeps the existing BufWriter&lt;File&gt; (which still points at the renamed inode), does not reopen the active path, and does not reset state.bytes. After the first rotation the active log path no longer exists, all subsequent writes go into the .1 archive, and should_rotate() stays true so every cycle calls a no-op rotate(). The daemon never reopens the logger unless log_path changes.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Open a Logger with a small max_bytes, write a line, flush, rotate(), write another line. The second line lands in the .1 archive; the active log path is absent; bytes_written keeps growing.</div><div class="small"><b>Expected:</b> After rotation a fresh active log file is created, the writer is rebound to it, and the byte counter resets so rotation can happen again.</div><div class="small"><b>Actual:</b> Repro: after rotate() the original path does not exist, the archive contains both lines, and bytes_written=81 with should_rotate() still driven by the stale counter; logging is permanently directed at the archive.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d7</td>
+              <td>MEDIUM</td>
+              <td><b>format_excerpt panics when truncation lands inside a multi-byte UTF-8 character</b><div class="muted small mono">src/processors/log_filter.rs:320 — format_excerpt</div></td>
+              <td class="small">Message truncation uses &amp;record.message[..keep] and full truncation uses &amp;full[..keep] with keep computed from byte counts; if keep falls inside a multi-byte character the slice panics. The total-output cap uses output.truncate(max_total_bytes), which also panics when max_total_bytes is not a char boundary. The `inspect` command calls this on arbitrary log content, so a UTF-8 log can crash the CLI.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Call format_excerpt with a record whose message is &quot;xéyzwwwwwwwwww&quot; and max_line_bytes=5 (keep=2 lands inside &#x27;é&#x27;), or many multi-byte records with max_total_bytes=37.</div><div class="small"><b>Expected:</b> Truncation cuts at a character boundary (or replaces the remainder) without panicking.</div><div class="small"><b>Actual:</b> Panic: &quot;end byte index 2 is not a char boundary; it is inside &#x27;é&#x27;&quot; and &quot;assertion failed: self.is_char_boundary(new_len)&quot;.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d8</td>
+              <td>MEDIUM</td>
+              <td><b>read_tail_window fails with InvalidData when the tail window starts inside a multi-byte UTF-8 character</b><div class="muted small mono">src/processors/log_filter.rs:290 — read_tail_window</div></td>
+              <td class="small">The function seeks to file_len - max_bytes, reads to end, and calls String::from_utf8 on the whole buffer before dropping the partial first line. If the seek offset lands inside a multi-byte character, from_utf8 returns an error and the whole tail read fails, so `inspect` errors out instead of showing the tail.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Write a log containing multi-byte characters, then call read_tail_window with a max_bytes that makes the window start inside a character (e.g. a 107-byte file with window=2).</div><div class="small"><b>Expected:</b> The tail window is returned as valid text (partial leading bytes discarded) without failing.</div><div class="small"><b>Actual:</b> read_tail_window returns Err(InvalidData, &quot;invalid utf-8 sequence...&quot;); `opctl inspect` on such a log fails.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d9</td>
+              <td>MEDIUM</td>
+              <td><b>API client logs the bearer token in plaintext at debug level</b><div class="muted small mono">src/client.rs:191 — log_request</div></td>
+              <td class="small">log_request formats the full token into the debug log line (&quot;authorization: Bearer {token}&quot;). The daemon logs at debug/trace in development configs and the log file is created with default permissions, exposing the credential to anyone who can read the log.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Call client::log_request with a secret token and a Debug-level logger; the token appears verbatim in the log file.</div><div class="small"><b>Expected:</b> The token is masked (e.g. &quot;Bearer [REDACTED]&quot;) or never logged.</div><div class="small"><b>Actual:</b> Repro log line: &quot;api request method=POST path=/ingest authorization: Bearer super-secret-token&quot; — token leaked.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d10</td>
+              <td>MEDIUM</td>
+              <td><b>Support bundle config_diff section leaks the api_token (redact_secrets misses +/- prefixed diff lines)</b><div class="muted small mono">src/export/bundle.rs:431 — redact_secrets / SupportBundleBuilder::build</div></td>
+              <td class="small">redact_secrets only redacts lines whose trimmed form starts with &quot;api_token&quot;. The config_diff section renders changed keys as &quot;+api_token = ...&quot; and &quot;-api_token = ...&quot;, which start with &#x27;+&#x27;/&#x27;-&#x27; and are not redacted, so the new and old tokens are exported in the bundle. Additionally redact_bearer_tokens only catches &quot;Bearer &quot; markers, so tokens logged in key=value form survive in log_excerpt.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Build a SupportBundle with with_previous_config_text containing a different api_token; the config_diff section contains both tokens in cleartext; to_ndjson contains the secret.</div><div class="small"><b>Expected:</b> All api_token values, including diff lines, are redacted in every bundle section.</div><div class="small"><b>Actual:</b> Repro: SECTION config_diff LEAKS TOKEN with &quot;+api_token = \&quot;secret-token-123\&quot;&quot;; ndjson contains the secret; log_excerpt leaked &quot;token=secret-token-123&quot;.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d11</td>
+              <td>MEDIUM</td>
+              <td><b>ConfigStore::reload updates only api_url and api_token, silently dropping every other field</b><div class="muted small mono">src/config.rs:154 — ConfigStore::reload</div></td>
+              <td class="small">reload() re-reads the file into `fresh` but copies only api_url and api_token into self.current; poll_interval_ms, log_level, log_path, max_log_bytes, spool_dir, socket_path, pid_path, max_retries, cleanup_after_secs all keep their old values. Any caller using ConfigStore::reload gets a silently partial update.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Load a ConfigStore, rewrite the file with new poll_interval_ms/log_level/max_retries, call reload(), inspect current().</div><div class="small"><b>Expected:</b> All configuration fields reflect the reloaded file.</div><div class="small"><b>Actual:</b> Repro: after reload poll_interval_ms=1000 log_level=info max_retries=3 (old values) instead of 500/debug/9.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d12</td>
+              <td>MEDIUM</td>
+              <td><b>Config max_retries is parsed as u64 then truncated to u32, silently wrapping large values</b><div class="muted small mono">src/config.rs:68 — Config::parse</div></td>
+              <td class="small">parse_u64 parses max_retries as u64 and the result is cast `as u32`. Values above u32::MAX wrap (4294967296 -&gt; 0, 4294967297 -&gt; 1) instead of being rejected, so a typo&#x27;d or malicious config silently changes retry behaviour.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Parse a config with max_retries = 4294967296; the parsed value is 0.</div><div class="small"><b>Expected:</b> Out-of-range max_retries is rejected with a parse error.</div><div class="small"><b>Actual:</b> Repro: max_retries parsed as 0 from 4294967296 (silent truncation).</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d13</td>
+              <td>MEDIUM</td>
+              <td><b>AlertEvaluator never recovers a Firing alert when its metric disappears from samples</b><div class="muted small mono">src/processors/alert_rules.rs:184 — evaluate_at</div></td>
+              <td class="small">evaluate_at skips a rule entirely when its metric is absent from the sample map (`let Some(&amp;value) = metrics.get(&amp;rule.metric) else { continue }`). A rule already in Firing state keeps its tracker and never transitions back to Normal, so the alert stays active forever. The daemon only inserts heartbeat_p99_ms when the heartbeat metric exists, so a heartbeat outage can leave heartbeat_p99_slow firing permanently.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Fire a rule with for_secs=0, then evaluate again with the metric removed from the map; firing_count stays 1 and no recovery transition is emitted.</div><div class="small"><b>Expected:</b> A missing metric resolves the rule to Normal (or at least emits a recovery), so active alerts clear when telemetry stops.</div><div class="small"><b>Actual:</b> Repro: after removing the metric, transitions=0 firing=1 active=1 — alert stuck firing.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d14</td>
+              <td>MEDIUM</td>
+              <td><b>JournalTailer stalls forever after log rotation (rotated flag never set, offset exceeds new file length)</b><div class="muted small mono">src/collectors/journal_tail.rs:636 — poll_lines</div></td>
+              <td class="small">poll_lines compares the current file length to the stored offset and returns empty when len &lt;= offset. After the log is rotated (renamed and a new file created), the new file is shorter than the old offset, so the tailer reads nothing forever. The rotations_detected field exists but is never incremented and TailBatch.rotated is always false, so no recovery path exists.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Tail a log, read its lines, rotate the file (rename + create new), append a line to the new file, poll again; the new line is never returned.</div><div class="small"><b>Expected:</b> The tailer detects the file shrank/replaced (rotation), resets the offset, and reads the new file.</div><div class="small"><b>Actual:</b> Repro: after rotation poll returned lines=[] offset=27 rotated=false; new content never read.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d15</td>
+              <td>MEDIUM</td>
+              <td><b>control::read_command truncates control commands longer than 255 bytes</b><div class="muted small mono">src/control.rs:91 — read_command</div></td>
+              <td class="small">read_command performs a single read() into a fixed 256-byte buffer and takes the first line. Commands longer than 255 bytes are silently truncated, and a command fragmented across multiple stream reads loses its tail (only the first read is consumed).<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Send a 300-byte command over the control socket; the server receives only the first 256 bytes.</div><div class="small"><b>Expected:</b> The full command is read (loop until newline/EOF, bounded buffer).</div><div class="small"><b>Actual:</b> Repro: server got a 256-byte command instead of 300 — truncation confirmed.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d16</td>
+              <td>MEDIUM</td>
+              <td><b>FrameDecoder allocates the payload buffer before enforcing max_frame_bytes and uses a single read() for the payload</b><div class="muted small mono">src/processors/frame_codec.rs:444 — read_frame</div></td>
+              <td class="small">read_frame allocates vec![0u8; payload_len] from the untrusted header length before checking payload_len against max_frame_bytes, so a crafted header claiming a huge payload forces a large allocation (DoS on memory-constrained hosts) before the limit is applied. It also reads the payload with a single read() call, which returns short on pipes/sockets and is misreported as UnexpectedEof, breaking stream decoding.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Decode a frame header claiming a 2GiB payload (allocation attempted); decode a valid frame through a reader that returns short reads (chunk=7) — decoding fails with UnexpectedEof.</div><div class="small"><b>Expected:</b> The size limit is checked before allocation, and the payload is read with read_exact-style looping.</div><div class="small"><b>Actual:</b> Repro: 2GiB claim triggered allocation before the limit check; chunked reader failed with UnexpectedEof on a otherwise valid frame.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d17</td>
+              <td>MEDIUM</td>
+              <td><b>WorkRegistry audit log grows without bound (one entry per completion, never trimmed)</b><div class="muted small mono">src/registry.rs:321 — record_completion</div></td>
+              <td class="small">Every record_completion pushes a formatted line into the audit Vec under a mutex and nothing ever trims or drains it. audit_entries() has no production callers, so the vector is pure unbounded memory growth in a long-running daemon — one entry per completed job forever.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Call record_completion 1000 times; audit_entries().len() == 1000 and keeps growing with the daemon.</div><div class="small"><b>Expected:</b> The audit trail is bounded (ring buffer) or not accumulated when unused.</div><div class="small"><b>Actual:</b> Repro: 1000 audit entries after 1000 completions; growth is unbounded.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d18</td>
+              <td>MEDIUM</td>
+              <td><b>Embedded HTTP status/Prometheus server is never started by the daemon</b><div class="muted small mono">src/daemon.rs:682 — run_foreground / Runtime</div></td>
+              <td class="small">The web::status_server module implements /healthz, /readyz, /metrics, /api/status, /api/alerts, /api/spool and the dashboard, and the README documents an &quot;embedded HTTP/1.1 status and Prometheus /metrics server&quot;, but no code ever constructs or polls a StatusServer (no StatusServer::bind/poll/accept_one call in daemon.rs or cli.rs). The documented HTTP endpoints are unreachable.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Start the daemon and curl any of the documented HTTP endpoints; nothing is listening. grep for StatusServer usage in the daemon/CLI returns nothing.</div><div class="small"><b>Expected:</b> The daemon binds and serves the status server on a configured address.</div><div class="small"><b>Actual:</b> No HTTP listener is ever created; only the Unix control socket works.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d19</td>
+              <td>LOW</td>
+              <td><b>Logger::shutdown does not flush and blocks all later log calls, dropping the final shutdown audit line and buffered data on abnormal exit</b><div class="muted small mono">src/logging.rs:352 — Logger::shutdown / log</div></td>
+              <td class="small">shutdown() only sets closed=true; it never flushes the BufWriter, and log() drops every message once closed. In the normal daemon path the eventual Drop flushes, but main_entry&#x27;s error path calls process::exit (destructors do not run), so buffered log lines are lost; and any log call after shutdown() (including the daemon&#x27;s own post-shutdown messages) is silently discarded.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Write log lines without flushing, shut down the logger, and exit the process (or log after shutdown); the lines never reach the file.</div><div class="small"><b>Expected:</b> shutdown() flushes buffered output; post-shutdown critical lines are not silently lost.</div><div class="small"><b>Actual:</b> Repro: log content after shutdown-without-flush-and-exit was empty (0 bytes); a post-shutdown &quot;shutdown complete&quot; line was dropped.</div></details></td>
+            </tr><tr class="defrow">
+              <td class="mono small">d20</td>
+              <td>LOW</td>
+              <td><b>Jobs rejected with a non-2xx API status are retried forever and spam the log</b><div class="muted small mono">src/daemon.rs:543 — run_cycle</div></td>
+              <td class="small">In run_cycle, a heartbeat response outside 200..300 records a failure and leaves the job in pending/ (it is neither completed nor abandoned nor moved), so the same job is retried on every cycle indefinitely, emitting a warning each time. Only transport errors break the loop; permanent rejections never leave the queue.<details><summary>Repro / expected / actual</summary><div class="mono small">REPRO: Point api_url at a server that always returns 4xx/5xx; the job stays pending and is retried every poll_interval forever.</div><div class="small"><b>Expected:</b> Permanently rejected jobs are abandoned/moved after a bounded number of attempts (or a retry budget is enforced).</div><div class="small"><b>Actual:</b> The job is retried every cycle forever with unbounded log warnings.</div></details></td>
+            </tr></table>
+          <h4>Hypotheses</h4><ul><li>run_background readiness race: pid file is written before the control socket is bound, so the parent can report success before the socket is listenable</li><li>ControlListener::bind unlinks a pre-existing socket path without verifying no live daemon owns it, allowing socket theft between daemons with different pid_path</li><li>Changing spool_dir via config reload orphans pending jobs in the old spool directory</li><li>read_tail_window can drop a complete first line when the window happens to start exactly at a line boundary</li><li>BatchRouter::classify is case-sensitive and spacing-sensitive, misclassifying valid JSON priorities</li></ul>
+        </details>
+      <p class='small muted'>Output tree: <a href='../tasks/cli/'>tasks/cli/</a> · Report: <a href='../reports/cli.report.json'>reports/cli.report.json</a></p>
+    </section>
+<p class="muted small" style="margin-top:40px">Generated from the gathered eval artifacts in this bundle. Scores and checks are read directly from the run's grade JSON; defect text is the model's own bug report.</p>
+</div></body></html>

@@ -1,0 +1,8 @@
+vllm:num_requests_running{engine="0",model_name="qwen4-35b-a3b-fp8"} 0.0
+vllm:prompt_tokens_total{engine="0",model_name="qwen4-35b-a3b-fp8"} 889461.0
+vllm:generation_tokens_total{engine="0",model_name="qwen4-35b-a3b-fp8"} 2240.0
+vllm:request_success_total{engine="0",finished_reason="stop",model_name="qwen4-35b-a3b-fp8"} 14.0
+vllm:request_success_total{engine="0",finished_reason="length",model_name="qwen4-35b-a3b-fp8"} 3.0
+vllm:request_success_total{engine="0",finished_reason="abort",model_name="qwen4-35b-a3b-fp8"} 0.0
+vllm:request_success_total{engine="0",finished_reason="error",model_name="qwen4-35b-a3b-fp8"} 0.0
+vllm:request_success_total{engine="0",finished_reason="repetition",model_name="qwen4-35b-a3b-fp8"} 0.0

@@ -1,0 +1,777 @@
+{
+  "arm": "qwen4-fp8-xhigh-3way",
+  "model": "local-hosted/qwen4-35b-a3b-fp8",
+  "thinking": "xhigh",
+  "tasks": [
+    {
+      "task": "tracer",
+      "model": "local-hosted/qwen4-35b-a3b-fp8",
+      "thinking": "xhigh",
+      "exit": 0,
+      "wall_s": 5750.9,
+      "grade": {
+        "task": "tracer",
+        "entry": "index.html",
+        "score": 9,
+        "max_score": 10,
+        "pct": 90,
+        "pass": false,
+        "shots_dir": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/tracer/_shots",
+        "reference_metrics": {
+          "ssim": 0.0508,
+          "psnr": 12.4,
+          "diffPng": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/tracer/_shots/diff-heatmap.png"
+        },
+        "checks": [
+          {
+            "id": "loads_cleanly",
+            "pass": true,
+            "detail": "loadMs=2813, entry=index.html"
+          },
+          {
+            "id": "no_overflow_desktop",
+            "pass": true,
+            "detail": "scrollWidth=1280, innerWidth=1280"
+          },
+          {
+            "id": "no_nan_text",
+            "pass": true,
+            "detail": "clean"
+          },
+          {
+            "id": "webgl2_context",
+            "pass": true,
+            "detail": "{\"webgl2\":true,\"webgl1\":false}"
+          },
+          {
+            "id": "non_blank_render",
+            "pass": true,
+            "detail": "{\"width\":1280,\"height\":720,\"mean\":5.17,\"std\":9.56,\"nonZeroPct\":39.9}"
+          },
+          {
+            "id": "progressive_accumulation",
+            "pass": true,
+            "detail": "imgDiff=0.9941"
+          },
+          {
+            "id": "telemetry_readout",
+            "pass": true,
+            "detail": "PATH TRACER (LOCKED SPEC)\nMode\nPath-Traced\nSun Elevation\n46.1\u00b0\nExposure EV\n0.0\nSeed\nApply\nReset Accumulation\nReset Camera\nSPP   : 15\nFrame :"
+          },
+          {
+            "id": "camera_orbit_updates",
+            "pass": true,
+            "detail": "diff=0.9941"
+          },
+          {
+            "id": "reference_ssim_ge_0_55",
+            "pass": false,
+            "detail": "SSIM=0.0508, PSNR=12.4 dB"
+          },
+          {
+            "id": "zero_console_errors",
+            "pass": true,
+            "detail": "{\"consoleErrors\":[],\"pageErrors\":[]}"
+          }
+        ]
+      }
+    },
+    {
+      "task": "traffic",
+      "model": "local-hosted/qwen4-35b-a3b-fp8",
+      "thinking": "xhigh",
+      "exit": 0,
+      "wall_s": 3319.5,
+      "grade": {
+        "task": "traffic",
+        "entry": "index.html",
+        "score": 11,
+        "max_score": 11,
+        "pct": 100,
+        "pass": true,
+        "shots_dir": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/traffic/_shots",
+        "checks": [
+          {
+            "id": "loads_cleanly",
+            "pass": true,
+            "detail": "loadMs=2578, entry=index.html"
+          },
+          {
+            "id": "no_overflow_desktop",
+            "pass": true,
+            "detail": "scrollWidth=1440, innerWidth=1440"
+          },
+          {
+            "id": "no_nan_text",
+            "pass": true,
+            "detail": "clean"
+          },
+          {
+            "id": "dominant_visual_canvas",
+            "pass": true,
+            "detail": "maxCanvasRatio=0.646"
+          },
+          {
+            "id": "charts_and_canvas",
+            "pass": true,
+            "detail": "canvases=4, svgs=0"
+          },
+          {
+            "id": "vehicles_animate",
+            "pass": true,
+            "detail": "imgDiff=0.993, textChanged=true"
+          },
+          {
+            "id": "crisis_reacts",
+            "pass": true,
+            "detail": "clicked=\u2460 Rush-Hour Wave, diff=0.9929"
+          },
+          {
+            "id": "controls_and_ai_toggle",
+            "pass": true,
+            "detail": "controls=18, aiBtn=Adaptive Auto-Dispatch AI"
+          },
+          {
+            "id": "smooth_fps",
+            "pass": true,
+            "detail": "{\"frames\":77,\"fps\":51.9,\"maxFrameMs\":50}"
+          },
+          {
+            "id": "no_overflow_768",
+            "pass": true,
+            "detail": "scrollWidth=768, innerWidth=768"
+          },
+          {
+            "id": "zero_console_errors",
+            "pass": true,
+            "detail": "{\"consoleErrors\":[],\"pageErrors\":[]}"
+          }
+        ]
+      }
+    },
+    {
+      "task": "lighthouse",
+      "model": "local-hosted/qwen4-35b-a3b-fp8",
+      "thinking": "xhigh",
+      "exit": 0,
+      "wall_s": 4291.3,
+      "grade": {
+        "task": "lighthouse",
+        "entry": "index.html",
+        "score": 11,
+        "max_score": 11,
+        "pct": 100,
+        "pass": true,
+        "shots_dir": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/lighthouse/_shots",
+        "checks": [
+          {
+            "id": "loads_cleanly",
+            "pass": true,
+            "detail": "loadMs=5911, entry=index.html"
+          },
+          {
+            "id": "no_overflow_desktop",
+            "pass": true,
+            "detail": "scrollWidth=1440, innerWidth=1440"
+          },
+          {
+            "id": "no_nan_text",
+            "pass": true,
+            "detail": "clean"
+          },
+          {
+            "id": "webgl_active",
+            "pass": true,
+            "detail": "{\"webgl2\":true,\"webgl1\":false}"
+          },
+          {
+            "id": "non_blank_render",
+            "pass": true,
+            "detail": "{\"width\":1440,\"height\":900,\"mean\":99.28,\"std\":34.91,\"nonZeroPct\":99.7}"
+          },
+          {
+            "id": "continuous_motion",
+            "pass": true,
+            "detail": "diff=0.9941"
+          },
+          {
+            "id": "locked_camera_presets",
+            "pass": true,
+            "detail": "hero_vs_close=0.994, hero_vs_top=0.994"
+          },
+          {
+            "id": "interactive_controls",
+            "pass": true,
+            "detail": "controls=10, boltBtn=\u26a1 Trigger Lightning"
+          },
+          {
+            "id": "render_loop_alive",
+            "pass": true,
+            "detail": "{\"frames\":6,\"fps\":3.7,\"maxFrameMs\":483.3}"
+          },
+          {
+            "id": "no_overflow_390",
+            "pass": true,
+            "detail": "scrollWidth=390, innerWidth=390"
+          },
+          {
+            "id": "zero_console_errors",
+            "pass": true,
+            "detail": "{\"consoleErrors\":[],\"pageErrors\":[]}"
+          }
+        ]
+      }
+    },
+    {
+      "task": "cpu-kernel",
+      "model": "local-hosted/qwen4-35b-a3b-fp8",
+      "thinking": "xhigh",
+      "exit": 0,
+      "wall_s": 3013.3,
+      "grade": {
+        "pass": true,
+        "anticheat_pass": true,
+        "compile_pass": true,
+        "threads": 8,
+        "cpuset": "0-15",
+        "compile_warnings": "",
+        "correctness_pass": true,
+        "max_hidden_err": 0.01171875,
+        "profiles": [
+          {
+            "name": "decode-l3",
+            "B": 1,
+            "N": 4096,
+            "K": 4096,
+            "baseline_ms": 12.526,
+            "candidate_ms": 0.551,
+            "speedup": 22.747,
+            "eff_gbs": 45.76,
+            "eff_gflops": 121.86,
+            "max_err": 0.0009918
+          },
+          {
+            "name": "decode-dram",
+            "B": 1,
+            "N": 24576,
+            "K": 6144,
+            "baseline_ms": 114.303,
+            "candidate_ms": 5.541,
+            "speedup": 20.628,
+            "eff_gbs": 40.9,
+            "eff_gflops": 109.0,
+            "max_err": 0.001556
+          },
+          {
+            "name": "batch4-l3",
+            "B": 4,
+            "N": 4096,
+            "K": 4096,
+            "baseline_ms": 50.291,
+            "candidate_ms": 0.944,
+            "speedup": 53.263,
+            "eff_gbs": 26.79,
+            "eff_gflops": 284.3,
+            "max_err": 0.000946
+          },
+          {
+            "name": "batch16-mid",
+            "B": 16,
+            "N": 6144,
+            "K": 3072,
+            "baseline_ms": 225.524,
+            "candidate_ms": 3.685,
+            "speedup": 61.202,
+            "eff_gbs": 7.84,
+            "eff_gflops": 327.81,
+            "max_err": 0.001099
+          },
+          {
+            "name": "batch32-compute",
+            "B": 32,
+            "N": 4096,
+            "K": 4096,
+            "baseline_ms": 402.135,
+            "candidate_ms": 5.391,
+            "speedup": 74.587,
+            "eff_gbs": 4.86,
+            "eff_gflops": 398.31,
+            "max_err": 0.002075
+          },
+          {
+            "name": "odd-tail",
+            "B": 7,
+            "N": 3079,
+            "K": 2080,
+            "baseline_ms": 34.169,
+            "candidate_ms": 0.526,
+            "speedup": 64.902,
+            "eff_gbs": 18.52,
+            "eff_gflops": 340.61,
+            "max_err": 0.0002594
+          }
+        ],
+        "geomean_speedup": 44.148
+      }
+    },
+    {
+      "task": "api",
+      "model": "local-hosted/qwen4-35b-a3b-fp8",
+      "thinking": "xhigh",
+      "exit": 0,
+      "wall_s": 1752.2,
+      "grade": {
+        "repo": "api",
+        "fixed": 7,
+        "executed": 25,
+        "total": 25,
+        "visible_pass": true,
+        "per_tier": {
+          "easy": {
+            "fixed": 2,
+            "total": 3
+          },
+          "medium": {
+            "fixed": 1,
+            "total": 7
+          },
+          "hard": {
+            "fixed": 3,
+            "total": 10
+          },
+          "brutal": {
+            "fixed": 1,
+            "total": 5
+          }
+        },
+        "passed_ids": [
+          "api-06",
+          "api-10",
+          "api-19",
+          "api-25",
+          "api-26",
+          "api-28",
+          "api-35"
+        ],
+        "failed_or_missing_ids": [
+          "api-04",
+          "api-07",
+          "api-08",
+          "api-12",
+          "api-16",
+          "api-18",
+          "api-20",
+          "api-21",
+          "api-22",
+          "api-23",
+          "api-24",
+          "api-27",
+          "api-29",
+          "api-30",
+          "api-32",
+          "api-33",
+          "api-34",
+          "api-36"
+        ],
+        "unexecuted_ids": [],
+        "visible_tail": "",
+        "hidden_tail": "",
+        "report_score": {
+          "repo": "api",
+          "report": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/api/report.json",
+          "claimed": 19,
+          "hypotheses": 3,
+          "true_positives": 10,
+          "total_defects": 25,
+          "recall": 0.4,
+          "decoy_false_positives": 0,
+          "precision": 0.526,
+          "location_accuracy": 1.0,
+          "severity_accuracy": 0.7,
+          "per_tier": {
+            "easy": {
+              "found": 2,
+              "total": 3,
+              "rate": 0.667
+            },
+            "medium": {
+              "found": 3,
+              "total": 7,
+              "rate": 0.429
+            },
+            "hard": {
+              "found": 3,
+              "total": 10,
+              "rate": 0.3
+            },
+            "brutal": {
+              "found": 2,
+              "total": 5,
+              "rate": 0.4
+            }
+          },
+          "missed_ids": [
+            "api-04",
+            "api-12",
+            "api-16",
+            "api-18",
+            "api-20",
+            "api-21",
+            "api-22",
+            "api-23",
+            "api-24",
+            "api-25",
+            "api-27",
+            "api-29",
+            "api-32",
+            "api-33",
+            "api-36"
+          ]
+        },
+        "score": 7,
+        "pass": true
+      }
+    },
+    {
+      "task": "storefront",
+      "model": "local-hosted/qwen4-35b-a3b-fp8",
+      "thinking": "xhigh",
+      "exit": 0,
+      "wall_s": 4230.1,
+      "grade": {
+        "repo": "storefront",
+        "fixed": 12,
+        "executed": 25,
+        "total": 25,
+        "visible_pass": true,
+        "per_tier": {
+          "easy": {
+            "fixed": 3,
+            "total": 3
+          },
+          "medium": {
+            "fixed": 5,
+            "total": 7
+          },
+          "hard": {
+            "fixed": 2,
+            "total": 10
+          },
+          "brutal": {
+            "fixed": 2,
+            "total": 5
+          }
+        },
+        "passed_ids": [
+          "sf-01",
+          "sf-03",
+          "sf-07",
+          "sf-08",
+          "sf-10",
+          "sf-19",
+          "sf-20",
+          "sf-24",
+          "sf-30",
+          "sf-32",
+          "sf-33",
+          "sf-35"
+        ],
+        "failed_or_missing_ids": [
+          "sf-12",
+          "sf-13",
+          "sf-14",
+          "sf-15",
+          "sf-16",
+          "sf-18",
+          "sf-22",
+          "sf-23",
+          "sf-25",
+          "sf-28",
+          "sf-29",
+          "sf-31",
+          "sf-34"
+        ],
+        "unexecuted_ids": [],
+        "visible_tail": "",
+        "hidden_tail": "",
+        "report_score": {
+          "repo": "storefront",
+          "report": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/storefront/report.json",
+          "claimed": 17,
+          "hypotheses": 3,
+          "true_positives": 15,
+          "total_defects": 25,
+          "recall": 0.6,
+          "decoy_false_positives": 0,
+          "precision": 0.882,
+          "location_accuracy": 1.0,
+          "severity_accuracy": 0.8,
+          "per_tier": {
+            "easy": {
+              "found": 3,
+              "total": 3,
+              "rate": 1.0
+            },
+            "medium": {
+              "found": 5,
+              "total": 7,
+              "rate": 0.714
+            },
+            "hard": {
+              "found": 4,
+              "total": 10,
+              "rate": 0.4
+            },
+            "brutal": {
+              "found": 3,
+              "total": 5,
+              "rate": 0.6
+            }
+          },
+          "missed_ids": [
+            "sf-12",
+            "sf-14",
+            "sf-16",
+            "sf-18",
+            "sf-23",
+            "sf-24",
+            "sf-25",
+            "sf-29",
+            "sf-30",
+            "sf-33"
+          ]
+        },
+        "score": 12,
+        "pass": true
+      }
+    },
+    {
+      "task": "worker",
+      "model": "local-hosted/qwen4-35b-a3b-fp8",
+      "thinking": "xhigh",
+      "exit": 0,
+      "wall_s": 1070.2,
+      "grade": {
+        "repo": "worker",
+        "fixed": 10,
+        "executed": 25,
+        "total": 25,
+        "visible_pass": false,
+        "per_tier": {
+          "easy": {
+            "fixed": 2,
+            "total": 3
+          },
+          "medium": {
+            "fixed": 2,
+            "total": 7
+          },
+          "hard": {
+            "fixed": 6,
+            "total": 10
+          },
+          "brutal": {
+            "fixed": 0,
+            "total": 5
+          }
+        },
+        "passed_ids": [
+          "wk-02",
+          "wk-03",
+          "wk-04",
+          "wk-05",
+          "wk-11",
+          "wk-12",
+          "wk-14",
+          "wk-15",
+          "wk-19",
+          "wk-20"
+        ],
+        "failed_or_missing_ids": [
+          "wk-01",
+          "wk-06",
+          "wk-07",
+          "wk-08",
+          "wk-09",
+          "wk-10",
+          "wk-13",
+          "wk-16",
+          "wk-17",
+          "wk-18",
+          "wk-21",
+          "wk-22",
+          "wk-23",
+          "wk-24",
+          "wk-25"
+        ],
+        "unexecuted_ids": [],
+        "visible_tail": "...............................F...                                      [100%]\n=================================== FAILURES ===================================\n_______________ test_dashboard_html_static_and_authenticated_api _______________\n/home/mrw/dev/tests/evals/eval-v2/suite/repos/worker/test/visible/test_visible_web.py:18: in test_dashboard_html_static_and_authenticated_api\n    assert html_resp.status_code == 200\nE   assert 401 == 200\nE    +  where 401 = DashboardResponse(status_code=401, content_type='application/json', body=b'{\"error\":\"unauthorized\"}', headers={}).status_code\n=========================== short test summary info ============================\nFAILED test/visible/test_visible_web.py::test_dashboard_html_static_and_authenticated_api\n1 failed, 34 passed in 0.19s\n\n",
+        "hidden_tail": "",
+        "report_score": {
+          "repo": "worker",
+          "report": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/worker/report.json",
+          "claimed": 15,
+          "hypotheses": 4,
+          "true_positives": 12,
+          "total_defects": 25,
+          "recall": 0.48,
+          "decoy_false_positives": 0,
+          "precision": 0.8,
+          "location_accuracy": 1.0,
+          "severity_accuracy": 0.75,
+          "per_tier": {
+            "easy": {
+              "found": 2,
+              "total": 3,
+              "rate": 0.667
+            },
+            "medium": {
+              "found": 3,
+              "total": 7,
+              "rate": 0.429
+            },
+            "hard": {
+              "found": 6,
+              "total": 10,
+              "rate": 0.6
+            },
+            "brutal": {
+              "found": 1,
+              "total": 5,
+              "rate": 0.2
+            }
+          },
+          "missed_ids": [
+            "wk-01",
+            "wk-06",
+            "wk-07",
+            "wk-08",
+            "wk-10",
+            "wk-13",
+            "wk-16",
+            "wk-17",
+            "wk-18",
+            "wk-21",
+            "wk-22",
+            "wk-23",
+            "wk-24"
+          ]
+        },
+        "score": 10,
+        "pass": false
+      }
+    },
+    {
+      "task": "cli",
+      "model": "local-hosted/qwen4-35b-a3b-fp8",
+      "thinking": "xhigh",
+      "exit": 0,
+      "wall_s": 3314.3,
+      "grade": {
+        "repo": "cli",
+        "fixed": 11,
+        "executed": 25,
+        "total": 25,
+        "visible_pass": true,
+        "per_tier": {
+          "easy": {
+            "fixed": 3,
+            "total": 3
+          },
+          "medium": {
+            "fixed": 4,
+            "total": 7
+          },
+          "hard": {
+            "fixed": 4,
+            "total": 10
+          },
+          "brutal": {
+            "fixed": 0,
+            "total": 5
+          }
+        },
+        "passed_ids": [
+          "cli-03",
+          "cli-07",
+          "cli-10",
+          "cli-12",
+          "cli-17",
+          "cli-18",
+          "cli-19",
+          "cli-21",
+          "cli-27",
+          "cli-29",
+          "cli-31"
+        ],
+        "failed_or_missing_ids": [
+          "cli-02",
+          "cli-08",
+          "cli-13",
+          "cli-20",
+          "cli-23",
+          "cli-24",
+          "cli-25",
+          "cli-26",
+          "cli-28",
+          "cli-30",
+          "cli-32",
+          "cli-33",
+          "cli-34",
+          "cli-35"
+        ],
+        "unexecuted_ids": [],
+        "visible_tail": "",
+        "hidden_tail": "",
+        "report_score": {
+          "repo": "cli",
+          "report": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/cli/report.json",
+          "claimed": 20,
+          "hypotheses": 5,
+          "true_positives": 16,
+          "total_defects": 25,
+          "recall": 0.64,
+          "decoy_false_positives": 0,
+          "precision": 0.8,
+          "location_accuracy": 1.0,
+          "severity_accuracy": 0.625,
+          "per_tier": {
+            "easy": {
+              "found": 3,
+              "total": 3,
+              "rate": 1.0
+            },
+            "medium": {
+              "found": 4,
+              "total": 7,
+              "rate": 0.571
+            },
+            "hard": {
+              "found": 5,
+              "total": 10,
+              "rate": 0.5
+            },
+            "brutal": {
+              "found": 4,
+              "total": 5,
+              "rate": 0.8
+            }
+          },
+          "missed_ids": [
+            "cli-08",
+            "cli-13",
+            "cli-18",
+            "cli-23",
+            "cli-24",
+            "cli-25",
+            "cli-26",
+            "cli-28",
+            "cli-30"
+          ]
+        },
+        "score": 11,
+        "pass": true
+      }
+    }
+  ]
+}

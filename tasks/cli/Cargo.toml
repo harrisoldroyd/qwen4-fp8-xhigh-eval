@@ -1,0 +1,18 @@
+[package]
+name = "opctl"
+version = "0.5.3"
+edition = "2021"
+description = "Operator CLI and daemon for the local relay service"
+license = "MIT"
+
+[lib]
+name = "opctl"
+path = "src/lib.rs"
+
+[[bin]]
+name = "opctl"
+path = "src/main.rs"
+
+[profile.release]
+lto = true
+codegen-units = 1

@@ -1,0 +1,66 @@
+{
+  "task": "tracer",
+  "entry": "index.html",
+  "score": 9,
+  "max_score": 10,
+  "pct": 90,
+  "pass": false,
+  "shots_dir": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/tracer/_shots",
+  "reference_metrics": {
+    "ssim": 0.0508,
+    "psnr": 12.4,
+    "diffPng": "/home/mrw/dev/tests/evals/eval-v2/runs/qwen4-fp8-xhigh-3way/tracer/_shots/diff-heatmap.png"
+  },
+  "checks": [
+    {
+      "id": "loads_cleanly",
+      "pass": true,
+      "detail": "loadMs=2813, entry=index.html"
+    },
+    {
+      "id": "no_overflow_desktop",
+      "pass": true,
+      "detail": "scrollWidth=1280, innerWidth=1280"
+    },
+    {
+      "id": "no_nan_text",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "id": "webgl2_context",
+      "pass": true,
+      "detail": "{\"webgl2\":true,\"webgl1\":false}"
+    },
+    {
+      "id": "non_blank_render",
+      "pass": true,
+      "detail": "{\"width\":1280,\"height\":720,\"mean\":5.17,\"std\":9.56,\"nonZeroPct\":39.9}"
+    },
+    {
+      "id": "progressive_accumulation",
+      "pass": true,
+      "detail": "imgDiff=0.9941"
+    },
+    {
+      "id": "telemetry_readout",
+      "pass": true,
+      "detail": "PATH TRACER (LOCKED SPEC)\nMode\nPath-Traced\nSun Elevation\n46.1°\nExposure EV\n0.0\nSeed\nApply\nReset Accumulation\nReset Camera\nSPP   : 15\nFrame :"
+    },
+    {
+      "id": "camera_orbit_updates",
+      "pass": true,
+      "detail": "diff=0.9941"
+    },
+    {
+      "id": "reference_ssim_ge_0_55",
+      "pass": false,
+      "detail": "SSIM=0.0508, PSNR=12.4 dB"
+    },
+    {
+      "id": "zero_console_errors",
+      "pass": true,
+      "detail": "{\"consoleErrors\":[],\"pageErrors\":[]}"
+    }
+  ]
+}

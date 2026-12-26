@@ -1,0 +1,44 @@
+Saved working directory and index state WIP on master: 141ee2f candidate
+⎯⎯⎯⎯⎯⎯ Failed Tests 23 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  14 failed | 13 passed (27)
+      Tests  23 failed | 21 passed (44)
+On branch master
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   src/api/client.ts
+	modified:   src/components/CartPage.tsx
+	modified:   src/components/Header.tsx
+	modified:   src/components/OrderStatusPage.tsx
+	modified:   src/components/OrdersPage.tsx
+	modified:   src/components/ProductList.tsx
+	modified:   src/components/ReviewList.tsx
+	modified:   src/features/addressBook/shippingEstimator.ts
+	modified:   src/features/wishlist/WishlistProvider.tsx
+	modified:   src/lib/authRedirect.ts
+	modified:   src/lib/cartSync.ts
+	modified:   src/lib/format.ts
+	modified:   src/lib/quantity.ts
+	modified:   src/state/CartProvider.tsx
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	report.json
+	test/visible/regression-add-rollback.test.tsx
+	test/visible/regression-cart-hydration.test.tsx
+	test/visible/regression-cart-sync.test.tsx
+	test/visible/regression-clamp.test.tsx
+	test/visible/regression-currency.test.tsx
+	test/visible/regression-discount-case.test.tsx
+	test/visible/regression-empty-cart-focus.test.tsx
+	test/visible/regression-header-count.test.tsx
+	test/visible/regression-move-all.test.tsx
+	test/visible/regression-order-focus.test.tsx
+	test/visible/regression-order-ownership.test.tsx
+	test/visible/regression-pagination-reset.test.tsx
+	test/visible/regression-quote-cache.test.tsx
+	test/visible/regression-token-url.test.tsx
+	test/visible/regression-xss-review.test.tsx
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (2245593e8b049558eb1aed4e13446cfd2c954d11)

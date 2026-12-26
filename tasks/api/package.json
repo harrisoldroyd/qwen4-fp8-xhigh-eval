@@ -1,0 +1,14 @@
+{
+  "name": "commerce-api-eval",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A small commerce API with catalogue, carts, checkout, inventory, payments and refunds.",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "test:visible": "node --experimental-strip-types --test-reporter=spec --test test/visible/*.test.ts"
+  }
+}

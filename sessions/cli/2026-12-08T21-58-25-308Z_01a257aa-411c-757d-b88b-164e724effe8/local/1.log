@@ -1,0 +1,48 @@
+stash@{0}: On master: pre-verify
+On branch master
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   src/cleanup.rs
+	modified:   src/client.rs
+	modified:   src/collectors/journal_tail.rs
+	modified:   src/config.rs
+	modified:   src/control.rs
+	modified:   src/daemon.rs
+	modified:   src/export/bundle.rs
+	modified:   src/logging.rs
+	modified:   src/processors/alert_rules.rs
+	modified:   src/processors/frame_codec.rs
+	modified:   src/processors/log_filter.rs
+	modified:   src/queue.rs
+	modified:   src/registry.rs
+	modified:   src/restore.rs
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	report.json
+	tests/repro_alert_recovery.rs
+	tests/repro_cleanup_dryrun.rs
+	tests/repro_client_token.rs
+	tests/repro_config.rs
+	tests/repro_config_store.rs
+	tests/repro_control_command.rs
+	tests/repro_control_fd.rs
+	tests/repro_d20_retry.rs
+	tests/repro_deadlock.rs
+	tests/repro_frame_codec.rs
+	tests/repro_journal_rotation.rs
+	tests/repro_logfilter_utf8.rs
+	tests/repro_logger_rotation.rs
+	tests/repro_queue_claim.rs
+	tests/repro_redact.rs
+	tests/repro_registry_audit.rs
+	tests/repro_restore_escape.rs
+	tests/repro_status_server.rs
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (60438dc44f99598920d2316b0827c36ef180d280)
+=== RESTORED ===
+ src/registry.rs                | 14 ++++++++++----
+ src/restore.rs                 | 29 +++++++++++++++++++++++++++--
+ 14 files changed, 220 insertions(+), 57 deletions(-)

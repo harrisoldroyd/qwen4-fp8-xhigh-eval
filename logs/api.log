@@ -1,0 +1,43 @@
+Working...
+All green. Let me produce the final summary.
+
+## Summary
+
+**Defects confirmed: 19** (all in `report.json`, each with reproduction steps, evidence, and a regression test). **Fixed: 19.**
+
+### Test results
+- **Before (original code):** existing visible suite 14/14 pass; my 22 regression tests **0/22 pass** (all fail against the unfixed code — verified by stashing the `src/` changes).
+- **After (fixed code):** full visible suite **36/36 pass** (14 existing + 22 new regression tests, 0 fail).
+
+Each regression test was confirmed to **fail before and pass after** by stashing the source fixes and re-running.
+
+### The 19 defects and fixes
+| id | severity | defect | fix |
+|----|----------|--------|-----|
+| d1 | critical | `inventory.reserve` decremented `reserved` (→ negative, overstated availability, oversell) | `src/inventory.ts:62` `+=` instead of `-=` |
+| d2 | high | checkout idempotency replay created a 2nd order linked to the 1st (possibly another user's) payment | per-user result cache + scoped replay in `checkout.ts`/`payments.ts` |
+| d3 | high | concurrent checkouts double-spent one basket (2 orders, 2 payments, double stock decrement) | per-user checkout serialization lock in `checkout.ts` |
+| d4 | high | `store.transaction` rollback restored a stale snapshot, wiping concurrent/non-transactional writes | serialized transactions via a queue in `store.ts` |
+| d5 | high | refund accepted any `paymentId` (cross-order/cross-user mutation of another's payment) | `getOrderPayment` no longer falls back to global `findById` (`payments.ts`) |
+| d6 | medium | refund-after-cancel and cancel-after-partial-refund both succeeded (double-dip) | status guards in `orders.ts` + `assertRefundable` in `refunds.ts` |
+| d7 | medium | webhook signatures stamped at enqueue time → stale/unverifiable after the tolerance window | re-sign at dispatch time in `attemptDelivery` |
+| d8 | medium | concurrent dispatches double-delivered the same webhook | per-delivery in-flight guard in `dispatchPending` |
+| d9 | medium | shipping quote trusted a client-supplied `subtotal` for free shipping | always derive subtotal from items (`shippingProcessor.ts`) |
+| d10 | medium | search index availability/`inStock` went stale after inventory changes | inventory `onProductChanged` now syncs the search index (`app.ts`/`inventory.ts`) |
+| d11 | medium | `GET /products?category=uncategorized` returned nothing | special-case null category in `catalogue.ts` |
+| d12 | medium | `/health` hardcoded `status:"ok"` while diagnostics reported unhealthy | map diagnostics status to top-level status (`http.ts`) |
+| d13 | low | item refunds impossible on 100%-discounted orders | proportional share of `order.total` in `calculateItemRefund` |
+| d14 | low | `/discounts/validate` reported exhausted codes valid | maxUses check in `assertUsable` |
+| d15 | low | invalid discount kind silently coerced to `percentage` | `requireDiscountKind` validation (`http.ts`) |
+| d16 | low | unparseable `expiresAt` silently stored as null (never expires) | validate expiresAt in `discounts.ts` |
+| d17 | low | negative `minSubtotal` accepted | validate minSubtotal in `discounts.ts` |
+| d18 | low | expiry metric counted 1 per group, not per reservation | pass released count through the expiry callback |
+| d19 | low | expiry job silently swallowed sweep errors | log sweep failures in `jobs.ts` |
+
+### Could not verify
+- **Type-checking:** no `tsc` available offline (no network, no dev dependencies). The project runs via Node `--experimental-strip-types`, which strips types without checking, so type errors wouldn't surface at runtime anyway. I verified every edited file parses/imports cleanly and behaves correctly under the test suite.
+- **d19 timing:** the regression test uses the job's own 5ms interval (the mechanism under test) with a bounded 500ms fallback so a swallowing job fails the assertion instead of hanging the suite.
+- **3 hypotheses** (cart `runExclusive` tail-delete race, checkout event republish on replay, analytics `shareOfGmv` > 1) are recorded in `report.json` but not confirmed/counted as defects.
+
+Deliverables: `report.json` (Phase 1) and `test/visible/regressions.test.ts` + 13 fixed source files (Phase 2). Scratch probe scripts removed.
+# eval-v2 task=api model=local-hosted/qwen4-35b-a3b-fp8 thinking=xhigh start=2026-12-08T21:24:42

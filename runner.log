@@ -1,0 +1,8 @@
+[traffic] exit=0 wall=3319.5s grade_pass=True score=11
+[lighthouse] exit=0 wall=4291.3s grade_pass=True score=11
+[tracer] exit=0 wall=5750.9s grade_pass=False score=9
+[api] exit=0 wall=1752.2s grade_pass=True score=7
+[cpu-kernel] exit=0 wall=3013.3s grade_pass=True score=44.148
+[worker] exit=0 wall=1070.2s grade_pass=False score=10
+[cli] exit=0 wall=3314.3s grade_pass=True score=11
+[storefront] exit=0 wall=4230.1s grade_pass=True score=12

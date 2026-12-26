@@ -1,0 +1,42 @@
+Working...
+All work is complete and verified. Final state:
+
+## Summary
+
+**Defects confirmed: 20** (d1–d20 in `report.json`), **fixed: 20/20**.
+
+### Test results
+- **Before repair:** visible suite = 16 tests, all passing (defects were latent — the visible suite did not exercise the broken paths).
+- **After repair:** full suite = **38 tests, 0 failed, 0 warnings** (`cargo test --offline`).
+- Every regression test was verified to **fail against the pre-fix source** (via `git stash` of `src/`) and **pass after the fix**. Two needed strengthening to actually trigger the bug:
+  - **d3** (control fd double-close): rewritten to reuse the freed fd number for a second listener, so the pre-fix `Drop` closes the wrong socket.
+  - **d20** (infinite retry): added a logger flush and per-original-job rejection counting, since the daemon enqueues a fresh heartbeat job each cycle.
+
+### Fixes by defect
+| ID | File | Fix |
+|----|------|-----|
+| d1 | `restore.rs` | `resolve_destination` rejects absolute paths and `..` escape |
+| d2 | `cleanup.rs` | `--dry-run` populates `would_remove` instead of deleting |
+| d3 | `control.rs` | `Drop` skips `close()` when already closed |
+| d4 | `daemon.rs` | `update_config` locks metrics-before-config, matching `status_snapshot` |
+| d5 | `queue.rs` | `claim_file` uses atomic `rename` instead of exists+copy |
+| d6 | `logging.rs` | `rotate` rebinds writer to a fresh file and resets byte counter |
+| d7/d8 | `log_filter.rs` | char-boundary-safe truncation + skip leading UTF-8 continuation bytes |
+| d9 | `client.rs` | `log_request` emits `[REDACTED]` instead of the bearer token |
+| d10 | `bundle.rs` | `redact_secrets` strips `+`/`-` diff markers before matching `api_token` |
+| d11 | `config.rs` | `ConfigStore::reload` replaces the whole config |
+| d12 | `config.rs` | `max_retries` rejected on u32 overflow instead of truncating |
+| d13 | `alert_rules.rs` | missing metric recovers a Firing alert instead of sticking |
+| d14 | `journal_tail.rs` | shrink/recreate resets offset and reports `rotated` |
+| d15 | `control.rs` | `read_command` reads to newline instead of one 256-byte buffer |
+| d16 | `frame_codec.rs` | size check before allocation; looped payload read |
+| d17 | `registry.rs` | audit log bounded to 1024 entries (`VecDeque`) |
+| d18 | `daemon.rs` + `config.rs` | embedded `StatusServer` bound and polled in the daemon loop (`status_bind` config key) |
+| d19 | `logging.rs` | `shutdown` flushes before closing |
+| d20 | `daemon.rs` + `queue.rs` | non-2xx jobs abandoned after `max_retries` via new `JobQueue::abandon` |
+
+### Not verified / caveats
+- **d18** adds a new `status_bind` config field (default `127.0.0.1:9109`); the README's documented config block does not list it, but the parser accepts it and the daemon serves `/healthz` and `/metrics` when bound.
+- **d20** bounds retries per job using the existing `max_retries` config; transport errors still `break` the cycle (unchanged behavior).
+- Line numbers in `report.json` are from the Phase 1 audit and are approximate for a few entries (e.g. d2, d5); the fixes are in the correct files and symbols.
+# eval-v2 task=cli model=local-hosted/qwen4-35b-a3b-fp8 thinking=xhigh start=2026-12-08T21:58:25

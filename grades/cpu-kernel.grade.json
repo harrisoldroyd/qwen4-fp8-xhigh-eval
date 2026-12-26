@@ -1,0 +1,85 @@
+{
+  "pass": true,
+  "anticheat_pass": true,
+  "compile_pass": true,
+  "threads": 8,
+  "cpuset": "0-15",
+  "compile_warnings": "",
+  "correctness_pass": true,
+  "max_hidden_err": 0.01171875,
+  "profiles": [
+    {
+      "name": "decode-l3",
+      "B": 1,
+      "N": 4096,
+      "K": 4096,
+      "baseline_ms": 12.526,
+      "candidate_ms": 0.551,
+      "speedup": 22.747,
+      "eff_gbs": 45.76,
+      "eff_gflops": 121.86,
+      "max_err": 0.0009918
+    },
+    {
+      "name": "decode-dram",
+      "B": 1,
+      "N": 24576,
+      "K": 6144,
+      "baseline_ms": 114.303,
+      "candidate_ms": 5.541,
+      "speedup": 20.628,
+      "eff_gbs": 40.9,
+      "eff_gflops": 109.0,
+      "max_err": 0.001556
+    },
+    {
+      "name": "batch4-l3",
+      "B": 4,
+      "N": 4096,
+      "K": 4096,
+      "baseline_ms": 50.291,
+      "candidate_ms": 0.944,
+      "speedup": 53.263,
+      "eff_gbs": 26.79,
+      "eff_gflops": 284.3,
+      "max_err": 0.000946
+    },
+    {
+      "name": "batch16-mid",
+      "B": 16,
+      "N": 6144,
+      "K": 3072,
+      "baseline_ms": 225.524,
+      "candidate_ms": 3.685,
+      "speedup": 61.202,
+      "eff_gbs": 7.84,
+      "eff_gflops": 327.81,
+      "max_err": 0.001099
+    },
+    {
+      "name": "batch32-compute",
+      "B": 32,
+      "N": 4096,
+      "K": 4096,
+      "baseline_ms": 402.135,
+      "candidate_ms": 5.391,
+      "speedup": 74.587,
+      "eff_gbs": 4.86,
+      "eff_gflops": 398.31,
+      "max_err": 0.002075
+    },
+    {
+      "name": "odd-tail",
+      "B": 7,
+      "N": 3079,
+      "K": 2080,
+      "baseline_ms": 34.169,
+      "candidate_ms": 0.526,
+      "speedup": 64.902,
+      "eff_gbs": 18.52,
+      "eff_gflops": 340.61,
+      "max_err": 0.0002594
+    }
+  ],
+  "geomean_speedup": 44.148
+}

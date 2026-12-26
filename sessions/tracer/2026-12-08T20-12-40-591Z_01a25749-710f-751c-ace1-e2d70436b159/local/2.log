@@ -1,0 +1,4 @@
+ok
+exit=0
+[["VS",null],["TRACE","ERROR: 0:397: 'col' : undeclared identifier\nERROR: 0:397: 'assign' : l-value required (can't modify a const)\nERROR: 0:397: '=' : dimension mismatch\nERROR: 0:397: 'assign' : cannot convert from 'highp 3-component vector of float' to 'const highp float'\nERROR: 0:399: 'col' : undeclared identifier\nERROR: 0:399: 'constructor' : not enough data provided for construction\nERROR: 0:403: 'col' : undeclared identifier\nERROR: 0:403: 'assign' : l-value required (can't modify a const)\nERROR: 0:403: '=' : dimension mismatch\nERROR: 0:403: 'assign' : cannot convert from 'highp 3-component vector of float' to 'const highp float'\nERROR: 0:406: 'col' : undeclared identifier\nERROR: 0:406: 'mix' : no matching overloaded function found\nERROR: 0:406: '=' : dimension mismatch\nERROR: 0:406: '=' : cannot convert from 'const mediump float' to 'highp 3-component vector of float'\n"],["BLIT",null]]
+JS syntax OK

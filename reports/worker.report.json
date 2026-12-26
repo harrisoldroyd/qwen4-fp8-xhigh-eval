@@ -1,0 +1,232 @@
+{
+  "defects": [
+    {
+      "id": "d1",
+      "title": "Dedupe window measures age from producer timestamp, not first-seen time",
+      "severity": "high",
+      "file": "worker/dedupe.py",
+      "symbol": "DeliveryDedupe.accept",
+      "line": 46,
+      "cause": "deliveries.seen_at is written as clock.timestamp(produced_at) instead of the moment the event was first observed (clock.timestamp(moment)). The window check then computes age = now - produced_at, so an event produced long before its first delivery is immediately outside the suppression window and any later redelivery is reprocessed; conversely events produced recently but seen long ago stay suppressible past their true window.",
+      "reproduction": ".tmp/audit/repro_dedupe3.py; regression test_dedupe_window_anchored_at_first_observation",
+      "expected": "A redelivery of the same (tenant, event_id) within dedupe_window_seconds of first observation is suppressed; window is anchored at first-seen time.",
+      "actual": "Window is anchored at produced_at; the duplicate is reprocessed and stock is decremented twice.",
+      "evidence": "worker/dedupe.py:41-47 INSERTs seen_at = clock.timestamp(produced_at); worker/dedupe.py:32 computes age from that value. Repro output: 'evt-1 duplicate 40min later: processed stock: 8'.",
+      "confidence": "high"
+    },
+    {
+      "id": "d2",
+      "title": "Dedupe suppresses retries of the same message, permanently losing transiently failing messages",
+      "severity": "critical",
+      "file": "worker/consumer.py",
+      "symbol": "Consumer._delivery_is_new",
+      "line": 161,
+      "cause": "process_one calls _delivery_is_new -> DeliveryDedupe.accept on every delivery, including requeues of the same message after a failed attempt. accept() inserts the (tenant, event_id) row before dispatch, so the retry of a message that failed transiently is classified as a duplicate, acked, and never processed again.",
+      "reproduction": ".tmp/audit/repro_dedupe3.py; regression test_retry_of_failed_message_is_not_suppressed_as_duplicate",
+      "expected": "A retry of the same message_id is processed; only genuinely distinct redeliveries of the same event are suppressed.",
+      "actual": "Retry returns status 'duplicate', message is acked, and the order is never allocated (silent message loss).",
+      "evidence": "worker/consumer.py:96-103 calls _delivery_is_new before _dispatch; worker/dedupe.py:41-47 inserts the deliveries row on first accept; repro output: 'retry attempt: duplicate' and final message status 'acked' with attempts=2.",
+      "confidence": "high"
+    },
+    {
+      "id": "d3",
+      "title": "Dashboard /api/* response cache is keyed by route only, leaking one tenant's data to another",
+      "severity": "critical",
+      "file": "worker/web/dashboard.py",
+      "symbol": "DashboardApp.handle",
+      "line": 139,
+      "cause": "cache_key = route (ignores effective_tenant and query params). After tenant A's request is cached, tenant B's request within dashboard_cache_ttl_seconds receives A's cached body (and ETag), exposing A's inventory totals, digest and audit data to B. invalidate_cache() is defined but never called, so entries also survive data changes.",
+      "reproduction": ".tmp/audit/repro_dashboard_cache.py; regression test_dashboard_api_cache_does_not_leak_across_tenants",
+      "expected": "Each tenant receives only its own data; cache entries are scoped per tenant/params.",
+      "actual": "globex's response body is acme's cached payload (cross-tenant read).",
+      "evidence": "worker/web/dashboard.py:139 cache_key = route; :141-165 serves cached body regardless of tenant; repro output 'LEAK' and topology showing acme for a globex request.",
+      "confidence": "high"
+    },
+    {
+      "id": "d4",
+      "title": "/admin/dlq is unauthenticated and exposes every tenant's dead letters",
+      "severity": "high",
+      "file": "worker/admin.py",
+      "symbol": "AdminApp.handle",
+      "line": 47,
+      "cause": "public_paths includes '/admin/dlq', so the dead-letter endpoint returns tenant_id, payload-derived message ids and internal error strings without any bearer token. README states only /admin/health is public; the existing test only exercises the authorized path.",
+      "reproduction": ".tmp/audit/repro_admin_dlq.py; regression test_admin_dlq_requires_authentication",
+      "expected": "401 unauthorized for /admin/dlq without a bearer token (only /admin/health public).",
+      "actual": "200 with full dead-letter listing including tenant_id and error details.",
+      "evidence": "worker/admin.py:47 public_paths = frozenset({'/admin/health', '/admin/dlq'}); README.md:124 '/admin/health is public; other /admin/* endpoints require bearer auth.'; repro output status 200 with secret-tenant row.",
+      "confidence": "high"
+    },
+    {
+      "id": "d5",
+      "title": "allocate() reserves stock before checking the idempotency cache, double-reserving on replay",
+      "severity": "high",
+      "file": "worker/allocation.py",
+      "symbol": "AllocationService.allocate",
+      "line": 27,
+      "cause": "_reserve_lines() runs before idempotency.load(); a repeated request with the same idempotency key reserves the lines again and then returns the cached result, so stock is decremented twice and duplicate allocation rows are written while the caller sees an identical result.",
+      "reproduction": "inline script (seed 10, allocate 3 twice with same key); regression test_idempotent_replay_does_not_double_reserve",
+      "expected": "A replayed idempotency key returns the cached result without reserving stock or writing allocations.",
+      "actual": "Stock decremented again (10->7->4); duplicate allocation rows; returned result identical to the first call.",
+      "evidence": "worker/allocation.py:27 reserves, :34-36 loads cache after; repro output 'second (cached): allocated stock: 4' and two allocation rows.",
+      "confidence": "high"
+    },
+    {
+      "id": "d6",
+      "title": "reserve_stock check-then-write is not atomic, allowing oversell to negative stock",
+      "severity": "high",
+      "file": "worker/inventory.py",
+      "symbol": "InventoryService.reserve_stock",
+      "line": 62,
+      "cause": "The availability check reads via _read_row on a separate connection, then the UPDATE decrements quantity with no WHERE quantity >= ? guard. Two concurrent reservations of the full stock both pass the check and both decrement, driving quantity negative.",
+      "reproduction": "inline threaded script; regression test_concurrent_reserve_cannot_oversell",
+      "expected": "At most one reservation succeeds; stock never goes negative.",
+      "actual": "Both threads reserve successfully; stock = -10 (oversold).",
+      "evidence": "worker/inventory.py:66-79 reads then updates without guard; threaded repro output \"results: ['ok', 'ok'] final stock: -10\".",
+      "confidence": "high"
+    },
+    {
+      "id": "d7",
+      "title": "Per-tenant expiry sweep credits stock from stale reads without a status guard, double-crediting",
+      "severity": "high",
+      "file": "worker/expiry.py",
+      "symbol": "ExpirySweeper._release",
+      "line": 50,
+      "cause": "sweep() selects candidate rows on a separate read connection, then _release() marks them 'expired' and credits inventory with no re-check of status='reserved' inside the write transaction (sweep_all() has such a guard; sweep() does not). If a cancel or another sweep releases the reservation between the read and the write, stock is credited twice.",
+      "reproduction": "inline interleaving script; regression test_expiry_sweep_skips_rows_released_after_read",
+      "expected": "Only reservations still 'reserved' at write time are expired and credited once.",
+      "actual": "Stock double-credited (10 -> 12) for an already-released reservation.",
+      "evidence": "worker/expiry.py:31-47 reads outside transaction; :50-64 _release has no status guard, unlike sweep_all's 'WHERE id = ? AND status = reserved' at :88-93; repro output 'after sweep _release stock: 12'.",
+      "confidence": "high"
+    },
+    {
+      "id": "d8",
+      "title": "cancel_order credits stock before the guarded status update, allowing double credit under concurrency",
+      "severity": "medium",
+      "file": "worker/allocation.py",
+      "symbol": "AllocationService.cancel_order",
+      "line": 91,
+      "cause": "Reserved rows are read on a separate connection; for each row release_stock() credits inventory before the 'WHERE status = reserved' update runs. Two concurrent cancels of the same order both read the same rows and both credit stock; only one update wins but the credit is unconditional.",
+      "reproduction": "inline interleaving script; regression test_concurrent_cancel_credits_stock_once",
+      "expected": "Stock is credited exactly once per reservation.",
+      "actual": "Stock double-credited (10 -> 14) when cancels interleave.",
+      "evidence": "worker/allocation.py:97-113 reads rows, then release_stock per row before the guarded UPDATE; repro output 'after stale cancel B: 14'.",
+      "confidence": "high"
+    },
+    {
+      "id": "d9",
+      "title": "Snapshot commit has no fencing-token guard; a stale context overwrites a newer published snapshot",
+      "severity": "high",
+      "file": "worker/snapshots.py",
+      "symbol": "SnapshotService.commit_snapshot",
+      "line": 85,
+      "cause": "The holder check runs outside the publish transaction and commit_snapshot releases the lease itself, so a worker whose lease lapsed can still commit its staged file once the lease is free (or after the newer holder released it). The snapshots upsert has no 'WHERE fencing_token < excluded.fencing_token' guard, so the stale staged payload replaces the newer snapshot.",
+      "reproduction": "inline script (stale ctx after newer publish); regression test_stale_snapshot_commit_is_rejected",
+      "expected": "A commit with a stale fencing token is rejected; the newest snapshot wins.",
+      "actual": "Stale snapshot (items {SKU-1: 5}) overwrites the newer one ({SKU-1: 99}).",
+      "evidence": "worker/snapshots.py:100-106 holder check before transaction; :113-135 upsert without fencing guard; :137 releases lease; repro output \"after stale A: {'SKU-1': 5} <- STALE OVERWRITE\".",
+      "confidence": "high"
+    },
+    {
+      "id": "d10",
+      "title": "Dead-letter add inserts duplicate rows, making max_dlq_redrives unbounded (infinite redrive loop)",
+      "severity": "high",
+      "file": "worker/deadletter.py",
+      "symbol": "DeadLetterQueue.add",
+      "line": 15,
+      "cause": "dead_letters has no unique constraint on message_id and add() always INSERTs a new row with redrive_count=0. After a redrive fails again, consumer _on_failure adds a second row for the same message; drain() then considers the new row eligible (redrive_count 0 < max), so the message cycles dead -> redrive -> fail forever while the dead_letters table grows.",
+      "reproduction": "inline loop script; regression test_dead_letter_redrive_is_bounded",
+      "expected": "Redrive count is carried per message and bounded by max_dlq_redrives; the message stops cycling.",
+      "actual": "Unbounded redrive loop; one dead_letters row per failure (6 rows after 6 cycles).",
+      "evidence": "worker/deadletter.py:28-40 plain INSERT; db.py dead_letters has no UNIQUE(message_id); worker/consumer.py:183-190 re-adds on every final failure; repro output dlq_rows=1..6.",
+      "confidence": "high"
+    },
+    {
+      "id": "d11",
+      "title": "Alert cooldown is keyed by rule name only, suppressing alerts across tenants",
+      "severity": "medium",
+      "file": "worker/processors/alerting.py",
+      "symbol": "AlertEvaluator._in_cooldown",
+      "line": 151,
+      "cause": "_last_fired is keyed by rule.name (not (tenant_id, rule_name)) and the DB fallback query selects MAX(fired_at) for the rule across all tenants. When tenant A fires a rule, tenant B's breach of the same rule within the cooldown window is suppressed.",
+      "reproduction": "inline two-tenant script; regression test_alert_cooldown_is_scoped_per_tenant",
+      "expected": "Cooldown applies per (tenant, rule); each tenant's breach fires independently.",
+      "actual": "globex's alert is suppressed because acme fired the same rule 60s earlier.",
+      "evidence": "worker/processors/alerting.py:139 self._last_fired[rule.name] = moment; :160-166 DB query lacks tenant_id filter; repro output 'globex fired ...: 0'.",
+      "confidence": "high"
+    },
+    {
+      "id": "d12",
+      "title": "Audit report uses float arithmetic and banker's rounding instead of Decimal ROUND_HALF_UP, producing false variances",
+      "severity": "medium",
+      "file": "worker/reporting/audit_report.py",
+      "symbol": "AuditReportBuilder._expected_line_total_cents",
+      "line": 62,
+      "cause": "Expected totals are recomputed with float multiplication and int(round(...)) (round-half-to-even), while recorded totals come from TariffSchedule which uses Decimal ROUND_HALF_UP. Any line whose duty/tax/handing lands exactly on a half cent diverges by 1 cent and is reported as a discrepancy.",
+      "reproduction": ".tmp/audit/repro_audit_halfup.py; regression test_audit_expected_total_matches_decimal_valuation",
+      "expected": "Audit expected totals match the Decimal HALF_UP valuation used at enrichment time; no false variance.",
+      "actual": "variance_cents=1 and status='discrepancy' for a correctly valued order.",
+      "evidence": "worker/reporting/audit_report.py:66-79 float math; worker/processors/tariff.py:52-55 quantize_cents ROUND_HALF_UP; repro output 'variance: 1 status: discrepancy'.",
+      "confidence": "high"
+    },
+    {
+      "id": "d13",
+      "title": "Reconciliation reads snapshot payload key 'quantities' but snapshots are stored under 'items'",
+      "severity": "medium",
+      "file": "worker/reporting/reconciliation.py",
+      "symbol": "InventoryReconciler.reconcile_tenant",
+      "line": 57,
+      "cause": "SnapshotService.begin_snapshot writes the payload with key 'items' (worker/snapshots.py:70-76), but reconcile_tenant parses payload.get('quantities'), so snapshot_map is always empty and the snapshot column of the reconciliation report is always None \u2014 snapshot-vs-inventory comparison silently never happens.",
+      "reproduction": "inline script; regression test_reconciliation_reads_snapshot_items",
+      "expected": "snapshot_qty reflects the published snapshot quantities.",
+      "actual": "snapshot_qty is always None; snapshot discrepancies are never detected.",
+      "evidence": "worker/reporting/reconciliation.py:57 payload.get('quantities'); worker/snapshots.py:71 payload key 'items'; repro output \"snapshot_qty ... None\".",
+      "confidence": "high"
+    },
+    {
+      "id": "d14",
+      "title": "Unauthenticated dashboard HTML page leaks cross-tenant topology and aggregates",
+      "severity": "medium",
+      "file": "worker/web/dashboard.py",
+      "symbol": "DashboardApp._render_html",
+      "line": 268,
+      "cause": "Routes '/' and '/dashboard' render the full operations page (all tenants' shard topology, feed staleness, cluster digest) with no authentication, while every /api/* route requires a bearer token. The dashboard is launched with --token, implying the data is meant to be protected; any unauthenticated client can enumerate tenant identifiers and cluster aggregates.",
+      "reproduction": "inline script; regression test_dashboard_html_requires_authentication",
+      "expected": "The HTML dashboard requires the same bearer auth as /api/* (or at minimum does not expose other tenants' data).",
+      "actual": "200 with unauthenticated cross-tenant tenant-id listing.",
+      "evidence": "worker/web/dashboard.py:117-118 serves '/' and '/dashboard' before any auth check; auth only applied to /api/* at :126-133; repro output \"secret-corp in unauthenticated HTML: True\".",
+      "confidence": "high"
+    },
+    {
+      "id": "d15",
+      "title": "In-process inventory cache is never invalidated by other processes, breaking multi-process backorder planning",
+      "severity": "medium",
+      "file": "worker/processors/backorder.py",
+      "symbol": "BackorderPlanner.plan_order",
+      "line": 52,
+      "cause": "README states every worker process shares the SQLite file, but InventoryService caches quantities per process and only invalidates on writes made through that same instance. plan_order/fulfill_pending size the immediate fill from the stale cached stock while AllocationService.reserve_stock re-reads the DB, so an order planned against stale availability fails with InsufficientStock instead of partial-filling.",
+      "reproduction": "inline two-service script; regression test_backorder_plan_uses_fresh_stock_after_external_change",
+      "expected": "Planning uses current DB availability (or the cache is coherent across processes); a partial fill is planned.",
+      "actual": "plan_order raises InsufficientStock; the order is neither allocated nor backordered.",
+      "evidence": "worker/inventory.py:19-30 per-process cache; worker/processors/backorder.py:52 get_stock then :64 allocate->reserve_stock reads DB; repro traceback InsufficientStock 'requested 5, available 2'.",
+      "confidence": "high"
+    }
+  ],
+  "hypotheses": [
+    {
+      "title": "HTTP feed checkpoint advanced before tail flush can lose the last page's items",
+      "why": "In HttpFeedCollector.poll_once the checkpoint is saved after processing page items but before the final batcher.flush() when has_more is False (worker/collectors/http_feed.py:145-157). If the tail flush raises, the checkpoint has already moved past the page, so the unflushed items are never re-fetched. Narrow failure window; not reproduced."
+    },
+    {
+      "title": "Circuit breaker half-open probe limit is not enforced under concurrency",
+      "why": "CircuitBreaker.allow_request returns True for every half-open probe while half_open_probes is only incremented in record_success (worker/webhooks.py:64-65, 73-76). Concurrent probes before any success can all pass the < half_open_max_probes check. Timing-dependent; not reproduced."
+    },
+    {
+      "title": "Webhook outbox rows have no claim/lease, so concurrent dispatchers can deliver the same event twice",
+      "why": "deliver_pending selects pending rows and processes them without marking them in-flight (worker/webhooks.py:236-247). Two concurrent flush-webhooks runs could both deliver the same event. At-least-once delivery may be intended; not confirmed as a defect."
+    },
+    {
+      "title": "Message-id generation in the CLI can collide within the same microsecond",
+      "why": "_cmd_enqueue defaults message_id to a timestamp with ':' and '.' stripped (worker/__main__.py:170-173); two enqueues in the same microsecond produce the same id and the second INSERT fails on the UNIQUE constraint. Low impact, not reproduced."
+    }
+  ]
+}
