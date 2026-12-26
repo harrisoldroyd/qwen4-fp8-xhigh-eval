@@ -25,6 +25,16 @@ Bug-hunt fixes by difficulty (25 defects per repo):
 | cli | 3/3 | 4/7 | 4/10 | 0/5 | 11/25 |
 | **Total** | **10/12** | **12/28** | **15/40** | **3/20** | **40/100** |
 
+## Renders
+
+| Tracer output | Reference | Difference |
+|---|---|---|
+| ![Tracer output](site/tracer-cand.png) | ![Reference](site/tracer-ref.png) | ![Difference heatmap](site/tracer-diff.png) |
+
+| Lighthouse, hero camera | Traffic simulator |
+|---|---|
+| ![Lighthouse](site/lighthouse-cam-hero.png) | ![Traffic](site/traffic-live.png) |
+
 ## What is in here
 
 | Path | Contents |
